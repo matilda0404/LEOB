@@ -111,6 +111,12 @@ export function applyLaptop() {
     const [x, y, w] = LAPTOP[id];
     placeCard(id, { x, y, w });
   }
+  // Kontakt: bredden räknas så att kortet börjar i innehållets vänsterkant och slutar vid kontoret
+  const left = contentLeft();
+  if (left != null) {
+    const kontaktLeft = screenToWorldX(4100, left, baseZoom());
+    placeCard('c-kontakt', { w: Math.round(OFFICE.x - CONTACT_GAP - kontaktLeft) });
+  }
   measureHeights();
   anchorAkut();
 }

@@ -5,15 +5,24 @@
  * OBS: ordningen på initieringen och på layoutstegen vid storleksändring är
  * densamma som i originalet – flera steg mäter DOM:en som tidigare steg har ändrat.
  */
-import { REDUCE_MOTION, breakpoint, START_BREAKPOINT } from './config.js';
+import { reduceMotion, breakpoint, START_BREAKPOINT } from './config.js';
 import { byId, clamp, holdContentEdges, releaseContentEdges } from './util.js';
 import { state } from './state.js';
-import { routes, MARKS, ROUNDABOUT_ARMS, arcRoute, fullSegment, stopAt } from './routes.js';
+import {
+  routes,
+  MARKS,
+  ROUNDABOUT_ARMS,
+  STOP_TARGETS,
+  arcRoute,
+  fullSegment,
+  stopAt,
+} from './routes.js';
 import {
   CHOICES,
   signButtons,
   createSigns,
   alignSigns,
+  rerenderSigns,
   snapSigns,
   syncPoles,
   setSignClass,
@@ -38,7 +47,7 @@ import { initWorldSize, drawWorld } from './world.js';
 import { initScene, scenePlay } from './scene.js';
 import { placeVehicle, renderCar, stepHeading } from './car.js';
 import { applyCam, camTarget, nodeNow, viewport, updateWorldSharpness } from './camera.js';
-import { onStop } from './stops.js';
+import { onStop, focusStopHeading } from './stops.js';
 import {
   drive,
   choose,
@@ -55,7 +64,10 @@ import { initMenu } from './menu.js';
 
 /** Personkorten; ritar om världen om kontoret flyttats (efter första ritningen). */
 function relayoutPeople() {
-  if (layoutPeople() && state.worldDrawn) drawWorld();
+  if (layoutPeople() && state.worldDrawn) {
+    drawWorld();
+    syncPoles(); // drawWorld ritar om vägarnas SVG, där stolparna ligger
+  }
   // layoutPeople återställer korten – är kontoret inzoomat läggs de ut på nytt
   if (state.officeOpen) layoutOfficeZoom();
 }
@@ -76,9 +88,11 @@ addEventListener('load', alignFordon);
 
 initScene();
 
-createSigns((key) => {
+createSigns((key, keyboard) => {
   state.signFocus = null; // kameran följer bilen igen
   choose(key);
+  // skylten döljs vid målet: tangentbordsfokus flyttas till målkortets rubrik efter körningen
+  if (keyboard) state.pendingFocus = CHOICES[key].target;
 });
 alignSigns();
 alignMobile();
@@ -127,7 +141,10 @@ let touchY = null;
 view.addEventListener(
   'touchstart',
   (e) => {
-    if (e.target.closest('button,a,input,select,textarea')) return;
+    if (e.target.closest('button,a,input,select,textarea')) {
+      touchY = null;
+      return;
+    }
     touchY = e.touches[0].clientY;
   },
   { passive: true },
@@ -144,6 +161,9 @@ view.addEventListener(
   { passive: false },
 );
 view.addEventListener('touchend', () => {
+  touchY = null;
+});
+view.addEventListener('touchcancel', () => {
   touchY = null;
 });
 
@@ -220,7 +240,9 @@ document.addEventListener('focusin', (e) => {
   const sign = el.closest('#signs .sign');
   state.signFocus = sign ? Object.keys(signButtons).find((key) => signButtons[key] === sign) : null;
   const card = el.closest('[data-stop]') || (el.closest('#parking') && byId('c-lot'));
-  if (card) focusCard = card;
+  focusCard = card || null;
+  // fokus på ett annat kort medan kontoret är inzoomat (t.ex. Shift+Tab): zooma ut till vägen
+  if (card && state.officeOpen) closeOffice(true);
 });
 document.addEventListener('focusout', (e) => {
   if (e.target.closest && e.target.closest('#signs .sign')) state.signFocus = null;
@@ -303,7 +325,7 @@ function updateScroll(dt) {
   state.targetS = clamp(state.targetS, state.s - 350, state.s + 350);
   const prev = state.s;
   // mjuk fjäder (kritiskt dämpad): accelererar och bromsar jämnt i stället för tvärt
-  if (REDUCE_MOTION) {
+  if (reduceMotion()) {
     state.s = state.targetS;
     state.speed = 0;
   } else {
@@ -370,6 +392,15 @@ function loop(t) {
   }
   followFocus();
   if (state.officeOpen && (state.mode !== 'scroll' || state.route !== 'K')) closeOffice();
+  if (state.mode === 'scroll' && state.pendingGo) {
+    const { id, focus } = state.pendingGo;
+    state.pendingGo = null;
+    goStop(id, focus);
+  }
+  if (state.mode === 'scroll' && !state.pendingGo && state.pendingFocus) {
+    focusStopHeading(state.pendingFocus);
+    state.pendingFocus = null;
+  }
   if (state.mode === 'scroll') updateScroll(dt);
   updateOffice();
 
@@ -388,7 +419,7 @@ function loop(t) {
   )
     state.camCatchUp = false;
   const rate = state.camCatchUp ? 0.2 : state.mode === 'drive' ? 0.1 : 0.05;
-  const k = REDUCE_MOTION ? 1 : 1 - Math.pow(1 - rate, dt);
+  const k = reduceMotion() ? 1 : 1 - Math.pow(1 - rate, dt);
   state.zoom += (tz - state.zoom) * k;
   if (Math.abs(tz - state.zoom) < 2e-4) state.zoom = tz;
   const cam = state.cam;
@@ -446,6 +477,7 @@ if (document.fonts) {
  * Världen (vägar, karta, parkering, skyltar) ritas om först när storleken slutat ändras.
  */
 let resizeFrame = 0;
+const RELOAD_STOP_KEY = 'leob-reload-stop';
 let resizeTimer = 0;
 let redrawPending = false; // storleksändring under parkeringsanimation väntar på omritning
 
@@ -458,6 +490,7 @@ function layoutAfterResize() {
   applyTablet();
   applyOm();
   alignFordon();
+  rerenderSigns();
   alignSigns();
   alignMobile();
   alignHomeButton();
@@ -474,6 +507,9 @@ function onResize() {
   resizeTimer = setTimeout(() => {
     // över en brytpunkt byggs världen (vägar, skyltlägen, kortbredder) annorlunda: ladda om
     if (breakpoint() !== START_BREAKPOINT) {
+      // stoppet sparas så att sidan öppnas på samma plats efter omladdningen
+      const id = state.curStop && (state.curStop.id === 'kontor' ? 'kontakt' : state.curStop.id);
+      if (id && STOP_TARGETS[id]) sessionStorage.setItem(RELOAD_STOP_KEY, id);
       location.reload();
       return;
     }
@@ -513,10 +549,15 @@ new ResizeObserver(() => {
 
 viewport(); // sätter state.compact och startzoom innan första stoppet visas
 
-// startläge: Hem, eller Kontakt om adressen slutar på #kontakt
-if (location.hash === '#kontakt') {
+// startläge: stoppet före en omladdning vid brytpunkt, Kontakt om adressen slutar på #kontakt, annars Hem
+const reloadStop = sessionStorage.getItem(RELOAD_STOP_KEY);
+sessionStorage.removeItem(RELOAD_STOP_KEY);
+if (reloadStop && STOP_TARGETS[reloadStop]) {
+  [state.route, state.s] = STOP_TARGETS[reloadStop]();
+  state.targetS = state.s;
+} else if (location.hash === '#kontakt') {
   state.route = 'K';
-  state.s = state.targetS = routes.K.length;
+  state.s = state.targetS = MARKS.kontakt;
 } else {
   state.route = 'ring';
   state.s = state.targetS = routes.ring.length;

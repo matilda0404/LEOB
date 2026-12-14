@@ -162,7 +162,7 @@ export function createSigns(onChoose) {
     });
     button.addEventListener('click', (e) => {
       e.stopPropagation();
-      onChoose(key);
+      onChoose(key, e.detail === 0); // detail 0: tangentbord (Enter/Space)
     });
     $('#signs').appendChild(button);
     signButtons[key] = button;
@@ -170,6 +170,26 @@ export function createSigns(onChoose) {
     c.postX = sign.postX;
     c.width = w;
     c.height = h;
+  }
+}
+
+/**
+ * Ritar om skyltarna efter en storleksändring: textstorleken räknas ur zoomen, så plattans
+ * bredd och stolpens x ändras. Stolpens fot (c.at) står kvar.
+ */
+export function rerenderSigns() {
+  for (const key in CHOICES) {
+    const c = CHOICES[key];
+    const el = signButtons[key];
+    if (!el || !c.rect) continue;
+    const sign = signSvg(key, c.label, c.dir, c.pole);
+    el.innerHTML = sign.html;
+    el.style.width = sign.width + 'px';
+    el.style.left = c.at[0] - sign.postX + 'px';
+    c.width = sign.width;
+    c.postX = sign.postX;
+    c.rect.x = c.at[0] - sign.postX;
+    c.rect.w = sign.width;
   }
 }
 

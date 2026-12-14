@@ -1,7 +1,7 @@
 /*
  * Bilen (och släpet): ritning av fordonet och placering längs vägen.
  */
-import { REDUCE_MOTION, ROAD_W, VEHICLE_SCALE } from './config.js';
+import { reduceMotion, ROAD_W, VEHICLE_SCALE } from './config.js';
 import { byId, clamp, smoothstep, toRad } from './util.js';
 import { posAt } from './geometry.js';
 import { routes } from './routes.js';
@@ -32,7 +32,7 @@ export function renderCar() {
 export function stepHeading(dt = 1) {
   const diff = state.headingTarget - state.heading;
   const maxStep = 0.06 * dt;
-  state.heading = REDUCE_MOTION
+  state.heading = reduceMotion()
     ? state.headingTarget
     : state.heading + clamp(diff, -maxStep, maxStep);
 }
@@ -67,7 +67,7 @@ export function placeVehicle(dt = 1) {
     // släpet står en fordonslängd bakom bilen och följer efter med fördröjning
     const behind = (v.h / 2 + VEHICLES.slap.h / 2 + 4) * VEHICLE_SCALE * (1 - 2 * p.e);
     const q = pose(state.poseRoute, state.poseS - behind);
-    if (!state.trailerPose || REDUCE_MOTION) {
+    if (!state.trailerPose || reduceMotion()) {
       state.trailerPose = { x: q.x, y: q.y, rot: q.rot };
     } else {
       const k = 1 - Math.pow(1 - 0.22, dt); // 0,22 per bildruta à 60 fps

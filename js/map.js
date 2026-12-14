@@ -11,7 +11,7 @@ import { CARDS } from './layout.js';
 import { SCENE } from './scene.js';
 import { viewport } from './camera.js';
 import { goStop } from './driving.js';
-import { STOP_NAMES, focusStopHeading } from './stops.js';
+import { STOP_NAMES } from './stops.js';
 import { state } from './state.js';
 
 const minimap = $('#minimap');
@@ -154,6 +154,12 @@ function openMap() {
   outside.forEach((el) => {
     el.inert = true;
   });
+  layoutMap();
+  closeButton.focus({ preventScroll: true });
+}
+
+/** Kartans skala, platsetiketter, bilens läge och synfältet (vid öppning och storleksändring). */
+function layoutMap() {
   const availW = innerWidth - 32 - 52;
   const availH = innerHeight - 80 - 16 - modal.querySelector('.map-head').offsetHeight - 40;
   const scale = Math.min(availW / WORLD_W, availH / WORLD_H);
@@ -185,8 +191,7 @@ function openMap() {
     if (!STOP_NAMES[id]) continue;
     const [x, y] = cardCenter(`c-${id}`);
     addLabel(link.textContent.trim(), x, y, () => {
-      goStop(id);
-      focusStopHeading(id);
+      goStop(id, true);
     });
   }
 
@@ -232,8 +237,16 @@ function openMap() {
   view.top = (state.cam.y - v.ay / v.z) * scale + 'px';
   view.width = (v.vw / v.z) * scale + 'px';
   view.height = (v.vh / v.z) * scale + 'px';
-  closeButton.focus({ preventScroll: true });
 }
+
+// storleksändring med kartan öppen: räkna om skalan (fokus på en etikett behålls)
+addEventListener('resize', () => {
+  if (modal.hidden) return;
+  const labels = [...$('#fmLabels').children];
+  const focused = labels.indexOf(document.activeElement);
+  layoutMap();
+  if (focused >= 0) $('#fmLabels').children[focused]?.focus({ preventScroll: true });
+});
 
 /** Stänger kartan. restoreFocus = false när fokus flyttas någon annanstans (val av plats). */
 function closeMap(restoreFocus = true) {

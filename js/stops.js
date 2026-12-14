@@ -56,7 +56,9 @@ function hideSignsToCurrentPage(stopId) {
     if (!el) continue;
     const here = page.includes(CHOICES[key].target);
     setSignClass(key, 'here', here);
-    el.toggleAttribute('aria-hidden', here);
+    // aria-hidden="" döljer ingenting – värdet måste vara "true"
+    if (here) el.setAttribute('aria-hidden', 'true');
+    else el.removeAttribute('aria-hidden');
     if (here) el.tabIndex = -1;
     else el.removeAttribute('tabindex');
   }

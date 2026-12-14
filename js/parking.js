@@ -2,7 +2,7 @@
  * Parkeringen: ritar de parkerade fordonen och sköter fordonsbyte
  * (kör in, föraren går till nya fordonet, kör ut) och släpkoppling.
  */
-import { REDUCE_MOTION, Y } from './config.js';
+import { reduceMotion, Y } from './config.js';
 import { $$, byId, toDeg } from './util.js';
 import { buildLut, nearestS } from './geometry.js';
 import { routes, MARKS, fullSegment } from './routes.js';
@@ -18,6 +18,10 @@ const toastEl = byId('toast');
 
 /** Ritar etiketter, målade platsnamn och klickbara parkerade fordon. */
 export function renderParking() {
+  // knapparna byggs om: fokus på en av dem flyttas till samma knapp (eller rubriken) efteråt
+  const focused = lotEl.contains(document.activeElement)
+    ? document.activeElement.getAttribute('aria-label')
+    : null;
   lotEl.innerHTML = '';
   PARKING_ORDER.forEach((id) => {
     const v = VEHICLES[id];
@@ -66,9 +70,24 @@ export function renderParking() {
     });
     lotEl.appendChild(button);
   });
+  if (focused !== null) restoreLotFocus(focused);
   $$('[data-act="unhitch"]').forEach((b) => {
     b.hidden = !state.hitched;
   });
+}
+
+/** Fokus tillbaka till knappen med samma namn, annars till parkeringskortets rubrik. */
+function restoreLotFocus(label) {
+  const same = [...lotEl.querySelectorAll('button')].find(
+    (b) => b.getAttribute('aria-label') === label,
+  );
+  if (same) {
+    same.focus({ preventScroll: true });
+    return;
+  }
+  const heading = byId('t-lot');
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
 }
 
 /** Val av fordon (klick på ett parkerat fordon). */
@@ -202,7 +221,7 @@ function walkDriver(points) {
     let y = points[0][1];
     driverEl.style.transform = `translate(${x}px,${y}px)`;
     driverEl.classList.add('on');
-    const speed = REDUCE_MOTION ? 99999 : 0.16; // px/ms
+    const speed = reduceMotion() ? 99999 : 0.16; // px/ms
     let last = null;
     // tiden räknas från första bildrutan, inte från start: annars hoppade föraren
     // de 350 ms väntan × hastigheten (~56 px) i första steget

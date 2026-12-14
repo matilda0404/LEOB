@@ -152,7 +152,7 @@ function scrollTargetY(v, bz, p, rects) {
   const first = rects[0];
   const limit = Math.max(0, availH / 2 - 130 / bz);
   const cy = clamp(first.y + first.h / 2, p.y - limit, p.y + limit);
-  if (state.compact) return cy;
+  if (isMobile()) return cy;
   const cyTop = first.y - (HEADER_H + margin - v.ay) / bz; // rektangelns överkant under sidhuvudet
   const carMin = p.y - (v.vh - 40 - v.ay) / bz; // bilen minst 40 px ovanför nederkanten
   return Math.max(cyTop, carMin);
@@ -200,7 +200,10 @@ export function camTarget(p) {
 
   if (state.mode === 'scroll' || state.parkAnim) {
     // skärmen låser sig vågrätt per sida och följer bara lodrätt
-    return [lockedX(lock, p), scrollTargetY(v, bz, p, rects), bz];
+    // låsningen gäller sidan, men bilen får aldrig hamna utanför bild (t.ex. vid backning)
+    const halfW = Math.max(0, (v.vw / 2 - 70) / bz);
+    const tx = clamp(lockedX(lock, p), p.x - halfW, p.x + halfW);
+    return [tx, scrollTargetY(v, bz, p, rects), bz];
   }
 
   if (state.mode === 'drive' && state.hLock) {

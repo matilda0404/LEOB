@@ -2,7 +2,7 @@
  * Olycksscenen vid Tjänster-vägen: ett trasigt räcke som vägarbetaren lagar.
  * Själva grafiken finns i index.html (#rscene); här styrs animationen med klasser.
  */
-import { IS_MOBILE, REDUCE_MOTION, VEHICLE_SCALE, Y, isCompact, isMobile } from './config.js';
+import { IS_MOBILE, reduceMotion, VEHICLE_SCALE, Y, isCompact, isMobile } from './config.js';
 import { $, $$, byId, toDeg } from './util.js';
 import { VEHICLES } from './vehicles.js';
 
@@ -128,7 +128,7 @@ export function scenePlay() {
   moveWorker(445, 126, 0);
   turn(0, true);
 
-  if (REDUCE_MOTION) {
+  if (reduceMotion()) {
     scene.classList.add('fix1', 'fix2', 'fix3', 'done', 'open');
     moveWorker(WORKER_HOME_X, WORKER_HOME_Y, 0);
     say('Klart!', 'Vägen är öppen igen.');

@@ -51,7 +51,8 @@ export function alignLot() {
     // lika bred som Fordon-kortet ovanför (platserna centreras i den bredare ytan)
     LOT.w = Math.max(MOBILE_LOT_W, CARDS['c-fordon'][2]);
   } else if (isCompact()) {
-    LOT.x = 1032;
+    const left = contentLeft();
+    LOT.x = left != null ? Math.round(screenToWorldX(1700, left, baseZoom())) : 1032;
   } else {
     const left = contentLeft();
     if (left == null) return;

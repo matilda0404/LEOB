@@ -37,6 +37,8 @@ export const state = {
   officeBusy: false, // inzoomning pågår – scroll ignoreras
   officeReturn: false, // på väg tillbaka till vägen efter "Tillbaka"
   officeAuto: false, // kör automatiskt fram till kontoret
+  pendingFocus: null, // stopp vars rubrik får fokus när en körning (vald med tangentbord) är klar
+  pendingGo: null, // {id, focus}: menyval/kartval som väntar på att bilen blir ledig
   officeToken: 0, // räknare som avbryter gamla väntelopar
   officeY: null, // kontorsbyggnadens y (sätts av layoutPeople på desktop)
   officeYardY: null, // gårdens y när byggnaden är högre än standard (platta)

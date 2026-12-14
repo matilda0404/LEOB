@@ -2,13 +2,13 @@
  * Automatisk körning mellan vägar (genom rondeller), val vid skyltar,
  * överbländning ("teleport") och genvägar till stopp från menyn/kartan.
  */
-import { REDUCE_MOTION } from './config.js';
+import { reduceMotion } from './config.js';
 import { byId } from './util.js';
 import { routes, MARKS, STOP_TARGETS, arcRoute, fullSegment, stopAt } from './routes.js';
 import { CHOICES } from './signs.js';
 import { placeVehicle, stepHeading } from './car.js';
 import { applyCam, camTarget } from './camera.js';
-import { onStop } from './stops.js';
+import { onStop, focusStopHeading } from './stops.js';
 import { state } from './state.js';
 
 const fade = byId('fade');
@@ -29,7 +29,7 @@ export function drive(segs, end, after) {
   const lengths = segs.map((seg) => Math.abs(seg[2] - seg[1]));
   const total = lengths.reduce((a, b) => a + b, 0) || 1;
   // 0,7 px/ms, men minst 1,2 s och högst 8 s
-  const duration = REDUCE_MOTION ? 1 : Math.min(8000, Math.max(1200, total / 0.7));
+  const duration = reduceMotion() ? 1 : Math.min(8000, Math.max(1200, total / 0.7));
   const t0 = performance.now();
   let last = t0;
 
@@ -127,12 +127,20 @@ export function teleport(routeKey, s, after) {
       state.poseRoute = routeKey;
       state.poseS = s;
       state.heading = state.headingTarget = 0;
-      state.mode = 'scroll';
+      state.trailerPose = null; // släpet följer med direkt i stället för att glida över kartan
       jumpCameraToCar();
       fade.style.opacity = 0;
-      if (after) setTimeout(after, 200);
+      // läget förblir 'tele' tills efterföljande steg körts – annars hinner ett nytt val krocka
+      if (after) {
+        setTimeout(() => {
+          state.mode = 'scroll';
+          after();
+        }, 200);
+      } else {
+        state.mode = 'scroll';
+      }
     },
-    REDUCE_MOTION ? 0 : 260,
+    reduceMotion() ? 0 : 260,
   );
 }
 
@@ -149,8 +157,13 @@ export function jumpCameraToCar() {
 }
 
 /** Gå till ett stopp (meny, karta, data-go-länkar). */
-export function goStop(id) {
-  if (state.mode !== 'scroll') return;
+export function goStop(id, focus = false) {
+  if (state.mode !== 'scroll') {
+    // pågår en körning/överbländning: valet görs när bilen är ledig (se main.js loop)
+    state.pendingGo = { id, focus };
+    return;
+  }
+  if (focus) focusStopHeading(id);
   if (id === 'kontakt') {
     contact();
     return;
@@ -205,9 +218,11 @@ export function visitOffice() {
   if (state.officeOpen || state.officeBusy) return;
   if (state.mode === 'scroll' && state.route !== 'K') {
     teleport('K', MARKS.kontakt, () => {
+      state.officeReturn = false;
       state.officeAuto = true;
     });
     return;
   }
+  state.officeReturn = false;
   state.officeAuto = true;
 }

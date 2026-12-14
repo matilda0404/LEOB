@@ -52,7 +52,8 @@ export const breakpoint = () => {
 export const START_BREAKPOINT = breakpoint();
 
 /** Användaren vill ha minimal rörelse: animationer hoppas över. */
-export const REDUCE_MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MQ_REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
+export const reduceMotion = () => MQ_REDUCE.matches;
 
 /** Höjden på den fasta sidhuvudsraden (px). */
 export const HEADER_H = 66;
