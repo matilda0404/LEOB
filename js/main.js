@@ -392,7 +392,7 @@ function loop(t) {
   }
   followFocus();
   if (state.officeOpen && (state.mode !== 'scroll' || state.route !== 'K')) closeOffice();
-  if (state.mode === 'scroll' && state.pendingGo) {
+  if (state.mode === 'scroll' && !state.officeBusy && state.pendingGo) {
     const { id, focus } = state.pendingGo;
     state.pendingGo = null;
     goStop(id, focus);

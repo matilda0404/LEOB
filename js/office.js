@@ -4,6 +4,7 @@
  */
 import {
   HEADER_H,
+  baseZoom,
   OFFICE,
   OFFICE_LIT_WINDOWS,
   isCompact,
@@ -63,18 +64,28 @@ export function layoutOfficeZoom() {
   // platta med högre byggnad: visa personkorten ovanför och byggnaden ned till gården
   // mobil: korten staplade ovanför byggnaden. Platta och större: zooma in som på desktop.
   const stacked = isCompact() && isMobile();
-  const y0 = oy + 140;
+  // mobil: ramen börjar vid det översta personkortet och lämnar plats för "Tillbaka"-knappen
+  const tops = personCards.filter((card) => card.offsetHeight).map((card) => card.offsetTop);
+  const y0 = stacked && tops.length ? Math.min(...tops) - 10 : oy + 140;
+  const backH = stacked ? 56 : 0;
   for (let round = 0; round < 10; round++) {
     let y1 = oy + 360;
     personCards.forEach((card) => {
       if (card.offsetHeight) y1 = Math.max(y1, card.offsetTop + card.offsetHeight + 10);
     });
-    const zoom = Math.min(
-      (vw - 40) / (stacked ? OFFICE.w : 560),
-      (vh - HEADER_H - 40) / (y1 - y0),
-      3,
+    // aldrig mindre än grundzoomen (kameran använder den då ändå, se camera.js)
+    const zoom = Math.max(
+      baseZoom(),
+      Math.min((vw - 40) / (stacked ? OFFICE.w : 560), (vh - HEADER_H - 40 - backH) / (y1 - y0), 3),
     );
-    zoomView = { x: stacked ? OFFICE.x + OFFICE.w / 2 : OFFICE.roadX, y: (y0 + y1) / 2, zoom };
+    // får allt inte plats (smal mobil): korten överst, byggnaden får gå ut nedtill
+    const fits = (y1 - y0) * zoom <= vh - HEADER_H - 40 - backH;
+    const ay = HEADER_H + (vh - HEADER_H) / 2;
+    zoomView = {
+      x: stacked ? OFFICE.x + OFFICE.w / 2 : OFFICE.roadX,
+      y: fits ? (y0 + y1) / 2 - backH / 2 / zoom : y0 + (ay - HEADER_H - 20 - backH) / zoom,
+      zoom,
+    };
     if (stacked || !widenCards(zoom, oy)) return;
   }
 }

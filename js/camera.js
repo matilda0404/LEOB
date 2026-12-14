@@ -201,8 +201,10 @@ export function camTarget(p) {
   if (state.mode === 'scroll' || state.parkAnim) {
     // skärmen låser sig vågrätt per sida och följer bara lodrätt
     // låsningen gäller sidan, men bilen får aldrig hamna utanför bild (t.ex. vid backning)
+    // (mobil: korten linjeras mot låsningen och vägarna är byggda för den – ingen justering där)
     const halfW = Math.max(0, (v.vw / 2 - 70) / bz);
-    const tx = clamp(lockedX(lock, p), p.x - halfW, p.x + halfW);
+    const lx = lockedX(lock, p);
+    const tx = isMobile() ? lx : clamp(lx, p.x - halfW, p.x + halfW);
     return [tx, scrollTargetY(v, bz, p, rects), bz];
   }
 
@@ -231,6 +233,8 @@ function clampToWorld(v, x, y) {
   const mx = v.vw / 2 / v.z;
   const my = v.ay / v.z;
   const my2 = (v.vh - v.ay) / v.z;
+  // kontoret ligger nära världens överkant: inzoomat får kameran gå förbi kanten så att korten syns
+  if (state.officeOpen) return [clamp(x, mx, WORLD_W - mx), y];
   return [clamp(x, mx, WORLD_W - mx), clamp(y, my - 40, WORLD_H - my2 + 40)];
 }
 

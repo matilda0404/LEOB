@@ -158,8 +158,8 @@ export function jumpCameraToCar() {
 
 /** Gå till ett stopp (meny, karta, data-go-länkar). */
 export function goStop(id, focus = false) {
-  if (state.mode !== 'scroll') {
-    // pågår en körning/överbländning: valet görs när bilen är ledig (se main.js loop)
+  if (state.mode !== 'scroll' || state.officeBusy) {
+    // pågår en körning, överbländning eller inzoomning: valet görs när bilen är ledig (main.js loop)
     state.pendingGo = { id, focus };
     return;
   }
