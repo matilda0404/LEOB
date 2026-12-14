@@ -120,6 +120,12 @@ export function scenePlay() {
   timers.forEach(clearTimeout);
   timers = [];
   $$('[data-act="replay"]').forEach((b) => {
+    // knappen döljs medan scenen spelas: fokus flyttas till kortets rubrik i stället för att tappas
+    if (b === document.activeElement) {
+      const heading = byId('t-akut');
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
     b.hidden = true;
   });
   scene.classList.remove('fix1', 'fix2', 'fix3', 'walk', 'hammer', 'shine', 'done', 'open');
@@ -175,5 +181,8 @@ export function scenePlay() {
   at(11200, () => {
     scene.classList.add('open');
     say('Vägen är', 'öppen igen!', true);
+    $$('[data-act="replay"]').forEach((b) => {
+      b.hidden = false;
+    });
   });
 }
