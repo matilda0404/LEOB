@@ -291,7 +291,8 @@ export function snapSigns() {
   const asphalt = $$('#roadSvg .asphalt').map(asphaltShape);
   const svg = byId('roadSvg');
 
-  for (const key in CHOICES) {
+  /** Stolpens fot för en skylt: översta vägkanten under den. */
+  const snapKey = (key) => {
     const c = CHOICES[key];
     const x = c.at[0];
     const y0 = c.baseY ?? (c.baseY = c.at[1]);
@@ -341,24 +342,37 @@ export function snapSigns() {
       }
     }
 
-    if (best === null) continue;
+    if (best === null) return;
     c.at[1] = Math.round(best - GAP);
     const el = signButtons[key];
-    if (!el || !c.rect) continue;
+    if (!el || !c.rect) return;
     el.style.top = c.at[1] - c.height + 'px';
     c.rect.y = c.at[1] - c.height;
-  }
+  };
+  for (const key in CHOICES) snapKey(key);
   topAlign(['R3S', 'R3T']);
   if (isMobile()) topAlign(['R2F', 'R2T']);
-  keepPlatesOffRoad(['R3S', 'R3T'], asphalt);
+  // nedre rondellen: skjut inåt. "Kontakta nu" (hög zoom på platta): skjut utåt, förbi
+  // menykanten hellre än att plattan täcker motorvägen, och sätt foten mot vägkanten igen
+  keepPlatesOffRoad(
+    [
+      ['R3S', 4],
+      ['R3T', -4],
+      // högst till skärmens kant i Hem-vyn
+      ['K', 4, screenToWorldX(homeCamX(), innerWidth - 6, baseZoom())],
+    ],
+    asphalt,
+    snapKey,
+  );
   syncPoles();
 }
 
 /**
  * Plattan får inte täcka en väg (t.ex. den lodräta vägen till höger om nedre rondellen
- * på platta): skjut skylten inåt, mot sin stolpes sida, tills plattan står fri.
+ * på platta): skjut skylten i sidled (`step` px per steg) tills plattan står fri.
+ * `resnap(key)` sätter stolpens fot mot vägkanten igen efter en flytt.
  */
-function keepPlatesOffRoad(keys, asphalt) {
+function keepPlatesOffRoad(entries, asphalt, resnap) {
   const svg = byId('roadSvg');
   if (!asphalt.length || !svg.createSVGPoint) return;
   const pt = svg.createSVGPoint();
@@ -369,13 +383,12 @@ function keepPlatesOffRoad(keys, asphalt) {
       shape.stroke ? shape.el.isPointInStroke(pt) : shape.el.isPointInFill(pt),
     );
   };
-  keys.forEach((key) => {
+  entries.forEach(([key, step, maxRight = Infinity]) => {
     const c = CHOICES[key];
     const el = signButtons[key];
     if (!el || !c.rect) return;
     const top = c.rect.y + 18 * SIGN_SCALE;
     const bottom = c.rect.y + 90 * SIGN_SCALE;
-    const step = c.dir === 'right' ? -4 : 4;
     const blocked = (x0) => {
       for (let y = top; y <= bottom; y += 6) {
         for (let x = x0; x <= x0 + c.width; x += 6) {
@@ -389,9 +402,11 @@ function keepPlatesOffRoad(keys, asphalt) {
     if (x === c.rect.x) return;
     // en extra marginal så att plattan inte nuddar vägkanten
     x += step * 3;
+    x = Math.min(x, maxRight - c.width);
     c.at[0] = Math.round(x + c.postX);
     el.style.left = x + 'px';
     c.rect.x = x;
+    resnap(key);
   });
 }
 
