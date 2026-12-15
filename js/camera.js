@@ -71,7 +71,9 @@ function focusRects() {
       if (state.route === 'B') return null;
       const [hx, , hw, hh] = CARDS['c-hem'];
       return [
-        isMobile() ? rect(hx, 1100 - mobileHome.shift, hw, hh) : card('c-hem'),
+        isMobile()
+          ? { ...rect(hx, 1100 - mobileHome.shift, hw, hh), top: CARDS['c-hem'][1] }
+          : card('c-hem'),
         CHOICES.K.rect,
       ];
     }
@@ -85,7 +87,7 @@ function focusRects() {
       if (isMobile()) {
         // kameran räknas från kortets grundläge och flyttas sedan upp lika mycket (camTarget)
         const [kx, ky, kw, kh] = CARDS['c-kontakt'];
-        return [rect(kx, ky + mobileKontakt.shift, kw, kh)];
+        return [{ ...rect(kx, ky + mobileKontakt.shift, kw, kh), top: ky }];
       }
       return state.compact
         ? [card('c-kontakt')]
@@ -147,13 +149,18 @@ function scrollTargetY(v, bz, p, rects) {
   const margin = state.compact ? 14 : 24; // samma marginal upptill och nedtill
   const availH = (v.vh - HEADER_H) / bz - (margin + margin) / bz;
   const { y0, y1 } = frameBounds(p, rects);
-  if (y1 - y0 <= availH) return (y0 + y1) / 2;
-  // får inte plats: sikta på första rektangeln men håll bilen i bild
   const first = rects[0];
+  // rektangelns överkant under sidhuvudet (top: kortets verkliga överkant när ramen är förskjuten)
+  const cyTop = (first.top ?? first.y) - (HEADER_H + margin - v.ay) / bz;
+  if (y1 - y0 <= availH) {
+    const center = (y0 + y1) / 2;
+    return state.compact ? Math.min(center, cyTop) : center;
+  }
+  // får inte plats: sikta på första rektangeln men håll bilen i bild
   const limit = Math.max(0, availH / 2 - 130 / bz);
   const cy = clamp(first.y + first.h / 2, p.y - limit, p.y + limit);
-  if (isMobile()) return cy;
-  const cyTop = first.y - (HEADER_H + margin - v.ay) / bz; // rektangelns överkant under sidhuvudet
+  // mobil/platta: kortets överkant (rubriken) går före bilen när allt inte får plats
+  if (state.compact) return Math.min(cy, cyTop);
   const carMin = p.y - (v.vh - 40 - v.ay) / bz; // bilen minst 40 px ovanför nederkanten
   return Math.max(cyTop, carMin);
 }
@@ -176,6 +183,8 @@ function compactTarget(v, bz, p, rects) {
     const hy = Math.max(0, availH / 2 - first.h / 2);
     cx = qx + clamp((x0 + x1) / 2 - qx, -hx, hx);
     cy = qy + clamp((y0 + y1) / 2 - qy, -hy, hy);
+    // högre än bilden (t.ex. liggande mobil): kortets överkant – rubriken – under sidhuvudet
+    cy = Math.min(cy, first.y - (HEADER_H + marginY - v.ay) / bz);
   }
   return [cx, cy, bz];
 }

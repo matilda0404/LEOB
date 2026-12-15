@@ -337,3 +337,31 @@
     max-width: 10.5em;
   }
 }
+
+/* ---------- Låga laptop-/desktopskärmar: minikartan uppe till höger (nere i hörnet täcker
+   den skyltarna vid rondellerna). Linjerar mot innehållets högerkant. ---------- */
+@media (min-width: 900px) and (max-height: 640px) {
+  #minimap {
+    top: 74px;
+    right: calc((100vw - 850px) / 2);
+    bottom: auto;
+    width: 68px;
+    height: 68px;
+  }
+
+  #minimap .tag {
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+  }
+}
+
+@media (min-width: 1200px) and (max-height: 640px) {
+  #minimap {
+    right: max(16px, calc((100vw - 1100px) / 2));
+  }
+}
