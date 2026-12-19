@@ -7,6 +7,7 @@ import {
   MOBILE_HOME_X,
   MOBILE_AKUT_X,
   MOBILE_TJANSTER_X,
+  MOBILE_KONTAKT_X,
   STRETCH_Y,
   FORDON_CUT_Y,
   OFFICE,
@@ -22,7 +23,7 @@ import {
   screenToWorldX,
 } from './config.js';
 import { $$, byId, contentLeft, contentRight } from './util.js';
-import { state } from './state.js';
+import { state, officeY } from './state.js';
 import { CHOICES, signButtons, SIGN_SCALE } from './signs.js';
 
 /** Kortens rektanglar i världen: [x, y, bredd, höjd]. Höjden mäts upp efter rendering. */
@@ -359,19 +360,13 @@ export function alignHomeButton() {
   alignKontakt();
 }
 
-/**
- * Mobil: kontaktkortet flyttas upp så att det slutar ovanför vägen (y ≈ 1340). Kameran
- * följer med (se camera.js) så att kortets överkant står kvar i bild; kontoret får hamna lägre.
- */
-const KONTAKT_Y = 600;
-const KONTAKT_BOTTOM = 1290;
-export const mobileKontakt = { shift: 0 };
+/** Mobil: kontaktkortet står i full bredd ovanpå kontoret (MOBILE_KONTAKT_X i config.js). */
+const KONTAKT_LIFT = 40; // mellan kortets nederkant och byggnadens tak
 
 function alignKontakt() {
   const el = byId('c-kontakt');
   if (!el || !el.offsetHeight) return;
-  mobileKontakt.shift = Math.max(0, KONTAKT_Y + el.offsetHeight - KONTAKT_BOTTOM);
-  placeCard('c-kontakt', { y: KONTAKT_Y - mobileKontakt.shift });
+  placeCard('c-kontakt', { y: Math.round(officeY() - KONTAKT_LIFT - el.offsetHeight) });
 }
 
 export function alignMobile() {
@@ -387,7 +382,7 @@ export function alignMobile() {
     ['c-akut', MOBILE_AKUT_X],
     ['c-tjanster', MOBILE_TJANSTER_X],
     ['c-fordon', 1700],
-    ['c-kontakt', 4016],
+    ['c-kontakt', MOBILE_KONTAKT_X],
   ].forEach(([id, camX]) => {
     if (!byId(id) || !CARDS[id]) return;
     placeCard(id, { x: alignX(camX) });
@@ -398,6 +393,10 @@ export function alignMobile() {
   const leftWorld = alignX(MOBILE_TJANSTER_X);
   placeCard('c-akut', { w: Math.round(rightWorld - leftWorld) });
   placeCard('c-tjanster', { x: leftWorld, y: Y(4380), w: Math.round(4300 - 75 - leftWorld) });
+
+  // kontaktkortet i innehållets fulla bredd
+  const kontaktRight = screenToWorldX(MOBILE_KONTAKT_X, contentRight() ?? innerWidth - 16, z);
+  placeCard('c-kontakt', { w: Math.round(kontaktRight - alignX(MOBILE_KONTAKT_X)) });
 
   // vänsterpilarna (Fordon) linjerar mot samma kant
   [

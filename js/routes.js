@@ -181,7 +181,7 @@ export const MARKS = {
     ? firstS(routes.F, (p) => p.y >= Y(FORDON_CUT_Y) + 330)
     : firstS(routes.F, (p) => p.y >= Y(4350)),
   parkering: firstS(routes.F, (p) => p.y >= Y(5200)),
-  kontakt: firstS(routes.K, (p) => p.x >= 3620),
+  kontakt: firstS(routes.K, (p) => p.x >= (IS_MOBILE ? 3880 : 3620)), // mobil: bilen i bild vid kortet
   kontor: firstS(routes.K, (p) => p.x >= 4130), // här zoomar kameran in på kontoret
 };
 

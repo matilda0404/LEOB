@@ -7,6 +7,7 @@ import {
   HEADER_H,
   MOBILE_AKUT_X,
   MOBILE_TJANSTER_X,
+  MOBILE_KONTAKT_X,
   OFFICE,
   WORLD_W,
   WORLD_H,
@@ -22,7 +23,7 @@ import {
 import { byId, clamp, toRad } from './util.js';
 import { routes } from './routes.js';
 import { CHOICES } from './signs.js';
-import { CARDS, desktopLock, mobileHome, mobileKontakt } from './layout.js';
+import { CARDS, desktopLock, mobileHome } from './layout.js';
 import { LOT } from './parkingLot.js';
 import { SCENE } from './scene.js';
 import { state, officeY } from './state.js';
@@ -85,8 +86,10 @@ function focusRects() {
     case 'kontakt':
       if (isMobile()) {
         // kameran räknas från kortets grundläge och flyttas sedan upp lika mycket (camTarget)
-        const [kx, ky, kw, kh] = CARDS['c-kontakt'];
-        return [{ ...rect(kx, ky + mobileKontakt.shift, kw, kh), top: ky }];
+        // kortet och byggnaden under det; kortets överkant hålls under minikartan
+        const [kx, ky, kw] = CARDS['c-kontakt'];
+        const top = ky - MINIMAP_CLEARANCE / baseZoom();
+        return [{ ...rect(kx, top, kw, officeY() + 300 - top), top }];
       }
       // laptop/desktop: kontaktkortet, personkorten och byggnaden ned till gården
       return state.compact
@@ -98,6 +101,9 @@ function focusRects() {
       return [card(STOP_CARD[state.curStop.id])];
   }
 }
+
+/** Mobil: utrymme ovanför kontaktkortet för minikartan (skärm-px under menyn). */
+const MINIMAP_CLEARANCE = 84;
 
 /** Stoppet som avgör vyn: på mobil/platta (personerna i kontaktkortet) visar gården samma vy som Kontakt. */
 const viewStop = () =>
@@ -114,7 +120,7 @@ function lockPositions() {
       home,
       fordon: 1700,
       tjanster: isMobile() ? MOBILE_TJANSTER_X : 4200,
-      kontakt: 4016,
+      kontakt: isMobile() ? MOBILE_KONTAKT_X : 4016,
     };
   }
   if (!isDesktop()) return { home, fordon: 1553, tjanster: 4016, kontakt: 4100 };
@@ -228,7 +234,6 @@ export function camTarget(p) {
 
   if (rects && state.compact) {
     const target = compactTarget(v, bz, p, rects);
-    if (isMobile() && state.curStop && viewStop() === 'kontakt') target[1] -= mobileKontakt.shift;
     return target;
   }
 
@@ -244,7 +249,9 @@ function clampToWorld(v, x, y) {
   const mx = v.vw / 2 / v.z;
   const my = v.ay / v.z;
   const my2 = (v.vh - v.ay) / v.z;
-  return [clamp(x, mx, WORLD_W - mx), clamp(y, my - 40, WORLD_H - my2 + 40)];
+  // mobil: kontaktkortet står nära världens överkant, så kameran får gå förbi kanten där
+  const over = isMobile() && state.curStop && viewStop() === 'kontakt' ? 400 : 40;
+  return [clamp(x, mx, WORLD_W - mx), clamp(y, my - over, WORLD_H - my2 + 40)];
 }
 
 /** Håller bilen inom en säker zon i bild och kameran innanför världens kanter. */

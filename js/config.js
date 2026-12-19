@@ -62,6 +62,8 @@ export const HEADER_H = 66;
 export const MOBILE_HOME_X = 2520;
 export const MOBILE_AKUT_X = 3940; // kamerans x vid olyckan så att bilen syns
 export const MOBILE_TJANSTER_X = 3940;
+// kamerans x vid Kontakt på mobil: kontaktkortet i full bredd ovanför kontoret, de tända fönstren i bild
+export const MOBILE_KONTAKT_X = 4220;
 
 /** Kamerans x på Hem-sidan; kort och skyltar där linjeras mot den. */
 export const homeCamX = () =>
