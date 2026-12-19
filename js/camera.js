@@ -86,10 +86,13 @@ function focusRects() {
     case 'kontakt':
       if (isMobile()) {
         // kameran räknas från kortets grundläge och flyttas sedan upp lika mycket (camTarget)
-        // kortet och byggnaden under det; kortets överkant hålls under minikartan
+        // kortet, byggnaden och vägen under; kortets överkant hålls under minikartan
+        // så långt utrymmet räcker (vägen går före)
         const [kx, ky, kw] = CARDS['c-kontakt'];
-        const top = ky - MINIMAP_CLEARANCE / baseZoom();
-        return [{ ...rect(kx, top, kw, officeY() + 300 - top), top }];
+        const z = baseZoom();
+        const spare = innerHeight - HEADER_H - 28 - (MOBILE_ROAD_BOTTOM - ky) * z;
+        const top = ky - clamp(spare, 0, MINIMAP_CLEARANCE) / z;
+        return [{ ...rect(kx, top, kw, MOBILE_ROAD_BOTTOM - top), top }];
       }
       // laptop/desktop: kontaktkortet, personkorten och byggnaden ned till gården
       return state.compact
@@ -104,6 +107,8 @@ function focusRects() {
 
 /** Mobil: utrymme ovanför kontaktkortet för minikartan (skärm-px under menyn). */
 const MINIMAP_CLEARANCE = 84;
+/** Mobil: Kontakt-vägens nederkant (vägräcket) under kontoret. */
+const MOBILE_ROAD_BOTTOM = 1475;
 
 /** Stoppet som avgör vyn: på mobil/platta (personerna i kontaktkortet) visar gården samma vy som Kontakt. */
 const viewStop = () =>

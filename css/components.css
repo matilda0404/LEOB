@@ -569,22 +569,32 @@ form.kform textarea {
 /* Mobil/platta: personerna som en lista i kontaktkortet (personkorten visas inte) */
 #c-kontakt .kpeople {
   display: none;
-  margin: calc(14px / var(--z, 0.8)) 0 0;
+  margin: calc(12px / var(--z, 0.8)) 0 0;
   padding: 0;
   list-style: none;
   border-top: calc(1px / var(--z, 0.8)) solid rgba(150, 173, 197, 0.25);
 }
 
+/* namn och nummer på samma rad, rollen under */
 #c-kontakt .kpeople li {
   display: grid;
-  justify-items: start;
-  gap: calc(2px / var(--z, 0.8));
-  padding: calc(10px / var(--z, 0.8)) 0;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: calc(10px / var(--z, 0.8));
+  row-gap: calc(1px / var(--z, 0.8));
+  padding: calc(7px / var(--z, 0.8)) 0;
   border-bottom: calc(1px / var(--z, 0.8)) solid rgba(150, 173, 197, 0.25);
+}
+
+#c-kontakt .kpeople span {
+  grid-column: 1 / -1;
+  grid-row: 2;
 }
 
 #c-kontakt .kpeople a {
   position: relative;
+  grid-column: 2;
+  grid-row: 1;
 }
 
 /* minst 44 px hög träffyta utan att raden blir högre */
@@ -597,6 +607,11 @@ form.kform textarea {
 @media (max-width: 899.98px) {
   #c-kontakt .kpeople {
     display: block;
+  }
+
+  /* kortet ska rymmas ovanför kontoret med vägen i bild */
+  #c-kontakt .kintro p {
+    margin-bottom: 0.6em;
   }
 
   .wcard.pcard {
