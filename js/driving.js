@@ -116,7 +116,7 @@ export function choose(key) {
 
 /** Bländar ned, flyttar bilen och kameran direkt till (väg, s) och bländar upp. */
 export function teleport(routeKey, s, after) {
-  if (state.mode !== 'scroll' || state.officeBusy) return;
+  if (state.mode !== 'scroll') return;
   state.mode = 'tele';
   fade.style.opacity = 1;
   setTimeout(
@@ -158,8 +158,8 @@ export function jumpCameraToCar() {
 
 /** Gå till ett stopp (meny, karta, data-go-länkar). */
 export function goStop(id, focus = false) {
-  if (state.mode !== 'scroll' || state.officeBusy) {
-    // pågår en körning, överbländning eller inzoomning: valet görs när bilen är ledig (main.js loop)
+  if (state.mode !== 'scroll') {
+    // pågår en körning eller överbländning: valet görs när bilen är ledig (main.js loop)
     state.pendingGo = { id, focus };
     return;
   }
@@ -207,22 +207,4 @@ export function contact() {
     return;
   }
   teleport('K', MARKS.kontakt);
-}
-
-/**
- * "Hitta kontaktuppgifter": kör fram till kontoret och zooma in. Från andra
- * vägar bländas bilen först över till Kontakt-stoppet. Pågår en körning eller
- * överbländning gäller valet om den slutar på Kontakt-vägen.
- */
-export function visitOffice() {
-  if (state.officeOpen || state.officeBusy) return;
-  if (state.mode === 'scroll' && state.route !== 'K') {
-    teleport('K', MARKS.kontakt, () => {
-      state.officeReturn = false;
-      state.officeAuto = true;
-    });
-    return;
-  }
-  state.officeReturn = false;
-  state.officeAuto = true;
 }

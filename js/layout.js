@@ -10,6 +10,7 @@ import {
   STRETCH_Y,
   FORDON_CUT_Y,
   OFFICE,
+  OFFICE_LIT_WINDOWS,
   Y,
   baseZoom,
   homeCamX,
@@ -17,6 +18,7 @@ import {
   isDesktop,
   isLaptop,
   isMobile,
+  officeWindows,
   screenToWorldX,
 } from './config.js';
 import { $$, byId, contentLeft, contentRight } from './util.js';
@@ -164,7 +166,7 @@ export function applyDesktop() {
   // Kameran ställs så att personkorten slutar vid högerkanten, men inte så långt åt
   // vänster att kortet når in i Hem-vyns innehållsbredd (då står personkorten innanför kanten).
   const half = innerWidth / 2;
-  const peopleRight = OFFICE.roadX + PEOPLE_ROW_W / 2;
+  const peopleRight = OFFICE.x + OFFICE.w;
   const homeRight = rightAt(home) + 20;
   const camK = Math.round(
     Math.max(peopleRight - (right - half) / z, homeRight + (half - left) / z),
@@ -246,113 +248,91 @@ export function alignFordon() {
   placeCard('c-fordon', { x: Math.round(screenToWorldX(1553, left, baseZoom())) });
 }
 
-/* Desktop/laptop: personkortens slutläge (tre i rad under kontorets fönster) och
-   avståndet mellan Kontakt-kortet och kontoret (väggap 14 + skugga 16). */
-const PEOPLE_CARD_W = 168;
-const PEOPLE_CARD_GAP = 12;
-const PEOPLE_ROW_W = 3 * PEOPLE_CARD_W + 2 * PEOPLE_CARD_GAP;
+/* Laptop/desktop: personkorten står i rad ovanpå kontoret med linjer ned till fönstren.
+   Avståndet mellan Kontakt-kortet och kontoret är väggap 14 + skugga 16. */
+const PEOPLE_GAP = 14; // mellan personkorten
+const PEOPLE_LIFT = 40; // från personkortens nederkant ned till byggnadens tak
 const CONTACT_GAP = 30;
 const OFFICE_H = 250; // byggnadens höjd (proportionerna behålls)
+const DESKTOP_OFFICE_Y = 1000; // byggnadens överkant på laptop/desktop (gården slutar ovanför vägen)
 const TABLET_CONTACT_BOTTOM = 1305; // kontaktkortets nederkant på platta, strax ovanför vägräcket
+const LAPTOP_KONTAKT_LOCK = 4100; // kamerans x vid Kontakt på laptop (camera.js)
+
+/** Sätter linjerna till personkorten (ritas i världens SVG, se world.js). */
+function setPeopleLines(d) {
+  state.peopleLines = d;
+  const path = byId('peopleLines');
+  if (path) path.setAttribute('d', d);
+}
 
 /**
- * Personkorten (.pcard) vid kontoret.
- * Mobil/platta: staplade nedifrån ovanför vägen. Desktop: tre i rad ovanpå
- * kontoret; kontaktkortet hamnar till vänster och kontorets y följer med.
+ * Kontoret, kontaktkortet och personkorten (.pcard).
+ * Mobil/platta: personerna står som en lista i kontaktkortet och personkorten visas inte.
+ * Laptop/desktop: tre personkort i rad ovanpå kontoret, från byggnadens vänsterkant till
+ * innehållets högerkant; kontaktkortet står till vänster med överkanten i höjd med dem.
  * @returns {boolean} true om kontorets y ändrades (världen behöver ritas om)
  */
 export function layoutPeople() {
   const contact = byId('c-kontakt');
   if (contact && contact.offsetHeight) CARDS['c-kontakt'][3] = contact.offsetHeight;
   const cards = $$('.pcard');
-  const X = OFFICE.x;
-  const WIDTH = OFFICE.w;
-  const GAP = 16;
-  const BOTTOM = 1056;
-  if (!cards.length) return false;
+  let officeY = null;
+  let yardY = null;
 
   if (isCompact()) {
+    state.peopleTop = null;
+    setPeopleLines('');
     // platta: kontaktkortet i innehållets vänsterkant med nederkanten ovanför vägen;
     // byggnaden flyttas upp så att dess överkant linjerar med kortets överkant
-    let officeMoved = false;
     if (!isMobile() && contact && contact.offsetHeight) {
-      const z = baseZoom();
-      const x = Math.round(screenToWorldX(4016, contentLeft(), z));
+      const x = Math.round(screenToWorldX(4016, contentLeft(), baseZoom()));
       const top = Math.round(TABLET_CONTACT_BOTTOM - contact.offsetHeight);
       placeCard('c-kontakt', { x, y: top });
       // byggnaden behåller sina proportioner; gården (och infarten) börjar under den
-      const yard = top + OFFICE_H;
-      if (state.officeY !== top || state.officeYardY !== yard) {
-        state.officeY = top;
-        state.officeYardY = yard;
-        officeMoved = true;
-      }
-      // personkorten som på desktop: i rad under kontorets fönster (vidgas vid inzoomning)
-      cards.forEach((card) => {
-        card.style.width = (WIDTH - 2 * GAP) / 3 + 'px';
-        card.style.minHeight = '0px';
-      });
-      const h = Math.max(...cards.map((card) => card.offsetHeight));
-      const startX = OFFICE.roadX - PEOPLE_ROW_W / 2;
-      cards.forEach((card, i) => {
-        card.style.minHeight = h + 'px';
-        card.style.top = top + 400 + 'px';
-        card.style.width = PEOPLE_CARD_W + 'px';
-        card.style.left = startX + i * (PEOPLE_CARD_W + PEOPLE_CARD_GAP) + 'px';
-      });
-      return officeMoved;
-    } else if (state.officeYardY !== null) {
-      state.officeY = null;
-      state.officeYardY = null;
-      officeMoved = true;
+      officeY = top;
+      yardY = top + OFFICE_H;
     }
-    let y = BOTTOM;
-    for (let i = cards.length - 1; i >= 0; i--) {
-      const card = cards[i];
-      Object.assign(card.style, { left: X + 'px', width: WIDTH + 'px' });
-      y -= card.offsetHeight;
-      card.style.top = y + 'px';
-      y -= GAP;
-    }
-    return officeMoved;
+  } else if (contact && cards.length) {
+    officeY = DESKTOP_OFFICE_Y;
+    // radens högerkant: byggnadens högerkant, men aldrig utanför innehållets högerkant
+    const lock = isDesktop() ? desktopLock.kontakt : LAPTOP_KONTAKT_LOCK;
+    const right = contentRight();
+    const contentEdge = right == null ? Infinity : screenToWorldX(lock, right, baseZoom());
+    const rowRight = Math.min(OFFICE.x + OFFICE.w, contentEdge);
+    const w = (rowRight - OFFICE.x - 2 * PEOPLE_GAP) / 3;
+    cards.forEach((card, i) => {
+      card.style.width = w + 'px';
+      card.style.left = OFFICE.x + i * (w + PEOPLE_GAP) + 'px';
+      card.style.minHeight = '0px';
+    });
+    const h = Math.max(...cards.map((card) => card.offsetHeight));
+    const bottom = officeY - PEOPLE_LIFT;
+    const top = Math.round(bottom - h);
+    cards.forEach((card) => {
+      card.style.minHeight = h + 'px';
+      card.style.top = top + 'px';
+    });
+    state.peopleTop = top;
+    placeCard('c-kontakt', {
+      x: Math.round(OFFICE.x - CONTACT_GAP - contact.offsetWidth),
+      y: top,
+    });
+
+    // linjer: från kortets mitt ned, i sidled ovanför taket och sedan ned till fönstrets överkant
+    const windows = officeWindows();
+    const jogY = officeY - PEOPLE_LIFT / 2;
+    const windowTop = officeY + OFFICE_H * 0.55 + 18;
+    let d = '';
+    OFFICE_LIT_WINDOWS.forEach((win, k) => {
+      const cardCenter = OFFICE.x + k * (w + PEOPLE_GAP) + w / 2;
+      d += `M${cardCenter} ${bottom + 3}V${jogY}H${windows.center(win)}V${windowTop} `;
+    });
+    setPeopleLines(d.trim());
   }
 
-  // mät korten i tredjedelsbredd och ge alla samma höjd
-  const w = (WIDTH - 2 * GAP) / 3;
-  cards.forEach((card) => {
-    card.style.width = w + 'px';
-    card.style.minHeight = '0px';
-  });
-  const h = Math.max(...cards.map((card) => card.offsetHeight));
-
-  // kontaktkortet står till vänster om kontoret, med nederkanten strax ovanför vägen
-  const ROAD_Y = 1330;
-  const top = Math.round(ROAD_Y - CONTACT_GAP - contact.offsetHeight);
-  placeCard('c-kontakt', {
-    x: Math.round(X - CONTACT_GAP - contact.offsetWidth),
-    y: top,
-  });
-  cards.forEach((card) => {
-    card.style.minHeight = h + 'px';
-  });
-
-  let officeMoved = false;
-  if (state.officeYardY !== null) {
-    state.officeYardY = null;
-    officeMoved = true;
-  }
-  if (state.officeY !== top) {
-    state.officeY = top;
-    officeMoved = true;
-  }
-
-  // slutläge: smala kort i rad under kontorets fönster (de vidgas vid inzoomning)
-  const startX = OFFICE.roadX - PEOPLE_ROW_W / 2;
-  cards.forEach((card, i) => {
-    card.style.top = top + 400 + 'px';
-    card.style.width = PEOPLE_CARD_W + 'px';
-    card.style.left = startX + i * (PEOPLE_CARD_W + PEOPLE_CARD_GAP) + 'px';
-  });
+  const officeMoved = state.officeY !== officeY || state.officeYardY !== yardY;
+  state.officeY = officeY;
+  state.officeYardY = yardY;
   return officeMoved;
 }
 

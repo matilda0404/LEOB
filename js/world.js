@@ -26,7 +26,7 @@ import { CARDS } from './layout.js';
 import { CHOICES } from './signs.js';
 import { SCENE } from './scene.js';
 import { LOT, STALL_W, STALL_Y, STALL_Y_UPPER, TWO_ROWS, firstStallX } from './parkingLot.js';
-import { officeY, officeYardY } from './state.js';
+import { state, officeY, officeYardY } from './state.js';
 
 const svg = byId('roadSvg');
 
@@ -142,17 +142,8 @@ function officeSvg(office) {
      <rect x="${garageX + 8}" y="${brickY + 20}" width="40" height="${brickH - 20}" fill="#9aa3a8" stroke="#2a2f33" stroke-width="3"/><rect x="${garageX + 18}" y="${brickY + 34}" width="18" height="12" fill="${COLOR.accent}"/>
      <rect x="${x}" y="${yardY - 4}" width="${w}" height="6" fill="#2f3332"/>`;
 
-  // inzoomat läge: allt utom de tända fönstren dämpas (mask), och linjer går från fönstren ned till personkorten
-  let holes = '';
-  let lines = '';
-  OFFICE_LIT_WINDOWS.forEach((i, k) => {
-    const wx = windows.left(i);
-    const windowCenter = windows.center(i);
-    const cardCenter = 4254 + 180 * k; // ungefärligt utgångsläge; dras om vid inzoomning (office.js)
-    holes += `<rect x="${wx - 3}" y="${winY - 3}" width="${winW + 6}" height="${winH + 6}" fill="#000"/>`;
-    lines += `M${windowCenter} ${winY + winH + 4}V${y + 382}H${cardCenter}V${y + 396} `;
-  });
-  o += `<mask id="ofm"><rect x="${x}" y="${y}" width="${w}" height="${bh}" fill="#fff"/>${holes}</mask><rect class="ofdim" x="${x}" y="${y}" width="${w}" height="${bh}" fill="${COLOR.bg}" mask="url(#ofm)"/><path class="ofline" d="${lines}"/>`;
+  // linjer från personkorten ned till respektive tänt fönster (räknas av layoutPeople)
+  o += `<path id="peopleLines" d="${state.peopleLines}" fill="none" stroke="${COLOR.accent}" stroke-width="3.5" stroke-dasharray="8 7"/>`;
 
   // parkeringsrutor på gården
   for (let i = 0; i < 7; i++) {

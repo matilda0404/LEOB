@@ -93,7 +93,7 @@
   transform: rotate(90deg);
 }
 
-/* Pill-knapp med gul kontur (t.ex. "Hitta kontaktuppgifter") */
+/* Pill-knapp med gul kontur */
 .pillbtn {
   display: inline-flex;
   align-items: center;
@@ -121,46 +121,6 @@
     0 0 0 1px rgba(255, 234, 0, 0.5),
     0 0 22px 3px rgba(255, 234, 0, 0.4),
     0 10px 24px rgba(0, 0, 0, 0.4);
-}
-
-/* Tillbaka-knapp vid inzoomning på kontoret (position justeras av JS) */
-#ofBack {
-  position: fixed;
-  z-index: var(--layer-header);
-  top: 84px;
-  left: max(18px, 3vw);
-  margin: 0;
-  gap: 8px;
-  padding: 6px 16px;
-  background: rgba(1, 14, 14, 0.72);
-  color: var(--color-label);
-  border: 1px solid rgba(150, 173, 197, 0.4);
-  font-size: 16px;
-  opacity: 0;
-  pointer-events: none;
-  /* dold även för tangentbord och skärmläsare; visibility växlar först när utfadningen är klar */
-  visibility: hidden;
-  transition:
-    opacity 0.4s ease,
-    visibility 0s linear 0.4s,
-    transform 0.2s,
-    box-shadow 0.25s;
-}
-
-#ofBack:hover,
-#ofBack:focus-visible {
-  transform: none;
-  box-shadow: none;
-  background: rgba(1, 14, 14, 0.9);
-  border-color: rgba(150, 173, 197, 0.75);
-  color: var(--color-heading);
-}
-
-body.ofz2 #ofBack {
-  opacity: 1;
-  pointer-events: auto;
-  visibility: visible;
-  transition-delay: 0s;
 }
 
 /* ---------- Innehållskort i världen ---------- */
@@ -554,108 +514,94 @@ form.kform textarea {
   border: 1px solid var(--color-line);
 }
 
-/* ---------- Kontaktpersoner ovanför kontoret ---------- */
+/* ---------- Kontaktpersoner ---------- */
 
-/* Dolda tills kameran zoomat in på kontoret (body.ofz2) */
+/* Laptop/desktop: tre personkort i rad ovanpå kontoret (placeras av layoutPeople) */
 .wcard.pcard {
   display: grid;
   grid-template-rows: auto 1fr auto;
   align-content: stretch;
   justify-items: start;
-  gap: calc(8px / var(--z, 0.8));
-  padding: calc(22px / var(--z, 0.8)) calc(20px / var(--z, 0.8));
+  gap: calc(4px / var(--z, 0.8));
+  padding: calc(12px / var(--z, 0.8)) calc(14px / var(--z, 0.8)) calc(13px / var(--z, 0.8));
   text-align: left;
   background: #0f1c1c;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.5s ease;
 }
 
-.wcard.pcard strong {
+.wcard.pcard strong,
+#c-kontakt .kpeople strong {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: var(--fs-heading);
-  line-height: 1.1;
+  font-size: calc(16px / var(--z, 0.8));
+  line-height: 1.15;
   color: var(--color-heading);
 }
 
-.wcard.pcard span {
+.wcard.pcard span,
+#c-kontakt .kpeople span {
   font-family: var(--font-body);
   font-weight: var(--font-weight-body);
-  font-size: var(--fs-text);
+  font-size: calc(13.5px / var(--z, 0.8));
   line-height: 1.3;
   color: var(--color-label);
 }
 
-.wcard.pcard a {
+.wcard.pcard a,
+#c-kontakt .kpeople a {
   align-self: end;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: var(--fs-contact);
+  font-size: calc(17px / var(--z, 0.8));
   line-height: 1.2;
+  white-space: nowrap;
   color: var(--color-accent);
   text-decoration: none;
 }
 
 .wcard.pcard a:hover,
-.wcard.pcard a:focus-visible {
+.wcard.pcard a:focus-visible,
+#c-kontakt .kpeople a:hover,
+#c-kontakt .kpeople a:focus-visible {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-/* Kompaktare kort under inzoomningen; !important behövs mot JS:s inline min-height */
-body.ofz .wcard.pcard {
-  min-height: 0 !important;
-  padding: calc(11px / var(--z, 0.8)) calc(11px / var(--z, 0.8)) calc(12px / var(--z, 0.8));
-  gap: calc(4px / var(--z, 0.8));
-  filter: none;
+/* Mobil/platta: personerna som en lista i kontaktkortet (personkorten visas inte) */
+#c-kontakt .kpeople {
+  display: none;
+  margin: calc(14px / var(--z, 0.8)) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: calc(1px / var(--z, 0.8)) solid rgba(150, 173, 197, 0.25);
 }
 
-body.ofz .wcard.pcard strong {
-  font-size: calc(11px / var(--z, 0.8));
+#c-kontakt .kpeople li {
+  display: grid;
+  justify-items: start;
+  gap: calc(2px / var(--z, 0.8));
+  padding: calc(10px / var(--z, 0.8)) 0;
+  border-bottom: calc(1px / var(--z, 0.8)) solid rgba(150, 173, 197, 0.25);
 }
 
-body.ofz .wcard.pcard span {
-  font-size: calc(8.5px / var(--z, 0.8));
+#c-kontakt .kpeople a {
+  position: relative;
 }
 
-body.ofz .wcard.pcard a {
-  font-size: calc(9.5px / var(--z, 0.8));
-  white-space: nowrap;
+/* minst 44 px hög träffyta utan att raden blir högre */
+#c-kontakt .kpeople a::after {
+  content: '';
+  position: absolute;
+  inset: calc(-12px / var(--z, 0.8)) calc(-8px / var(--z, 0.8));
 }
 
-body.ofz2 .wcard.pcard {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition-delay: 0.25s;
-}
+@media (max-width: 899.98px) {
+  #c-kontakt .kpeople {
+    display: block;
+  }
 
-body.ofz2 .wcard.pcard a {
-  pointer-events: auto;
-}
-
-/* Mörkläggning och streckad linje till kontoret (SVG från JS) */
-.ofdim,
-.ofline {
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-
-.ofline {
-  fill: none;
-  stroke: var(--color-accent);
-  stroke-width: 2.5;
-  stroke-dasharray: 6 6;
-}
-
-body.ofz2 .ofdim {
-  opacity: 0.62;
-}
-
-body.ofz2 .ofline {
-  opacity: 0.9;
+  .wcard.pcard {
+    display: none;
+  }
 }
 
 /* ---------- Bilen och fordon ---------- */

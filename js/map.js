@@ -22,7 +22,7 @@ const closeButton = $('#mapClose');
 const fullImg = $('#fmImg');
 
 /** Allt utanför dialogen görs inert medan kartan är öppen (fokus stannar i dialogen). */
-const outside = $$('header.top, #view, #minimap, #ofBack');
+const outside = $$('header.top, #view, #minimap');
 
 let miniWidth = 0; // minikartans bredd (mäts om efter storleksändring)
 let miniSizeKey = '';
@@ -106,8 +106,6 @@ export function makeMap() {
   const copy = $('#roadSvg').cloneNode(true);
   copy.removeAttribute('id');
   copy.setAttribute('xmlns', SVG_NS);
-  // kontorets inzoomningslager (dämpning och linjer) styrs av CSS som inte följer med kopian
-  copy.querySelectorAll('.ofdim, .ofline').forEach((el) => el.remove());
   const extras = document.createElementNS(SVG_NS, 'g');
   extras.innerHTML =
     PARKING_ORDER.map((id) => {

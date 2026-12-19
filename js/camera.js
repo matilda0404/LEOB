@@ -25,7 +25,6 @@ import { CHOICES } from './signs.js';
 import { CARDS, desktopLock, mobileHome, mobileKontakt } from './layout.js';
 import { LOT } from './parkingLot.js';
 import { SCENE } from './scene.js';
-import { officeView } from './office.js';
 import { state, officeY } from './state.js';
 
 const world = byId('world');
@@ -66,7 +65,7 @@ function focusRects() {
   if (node === 'RB3') return [CHOICES.R3S.rect, CHOICES.R3T.rect];
   if (node === 'J4') return [CHOICES.J4F.rect];
   if (!state.curStop) return null;
-  switch (state.curStop.id) {
+  switch (viewStop()) {
     case 'hem': {
       if (state.route === 'B') return null;
       const [hx, , hw, hh] = CARDS['c-hem'];
@@ -89,15 +88,23 @@ function focusRects() {
         const [kx, ky, kw, kh] = CARDS['c-kontakt'];
         return [{ ...rect(kx, ky + mobileKontakt.shift, kw, kh), top: ky }];
       }
+      // laptop/desktop: kontaktkortet, personkorten och byggnaden ned till gården
       return state.compact
         ? [card('c-kontakt')]
-        : [card('c-kontakt'), rect(OFFICE.x, officeY(), OFFICE.w, 250)];
+        : [card('c-kontakt'), rect(OFFICE.x, peopleTop(), OFFICE.w, officeY() + 250 - peopleTop())];
     case 'kontor':
-      return [rect(OFFICE.x, officeY() - 20, OFFICE.w, 1660 - officeY())];
+      return [rect(OFFICE.x, peopleTop() - 20, OFFICE.w, 1660 - peopleTop())];
     default:
       return [card(STOP_CARD[state.curStop.id])];
   }
 }
+
+/** Stoppet som avgör vyn: på mobil/platta (personerna i kontaktkortet) visar gården samma vy som Kontakt. */
+const viewStop = () =>
+  state.curStop.id === 'kontor' && state.peopleTop == null ? 'kontakt' : state.curStop.id;
+
+/** Överkanten på det som ska synas ovanför kontoret: personkorten (laptop/desktop) eller taket. */
+const peopleTop = () => state.peopleTop ?? officeY();
 
 /** Kamerans vågräta låsning per sida: [hem, fordon, tjänster, kontakt]. */
 function lockPositions() {
@@ -196,11 +203,6 @@ export function camTarget(p) {
   const rects = state.parkAnim || state.mode !== 'drive' ? focusRects() : null;
   const lock = lockPositions();
 
-  if (state.officeOpen && state.mode === 'scroll' && state.route === 'K') {
-    const office = officeView();
-    return [office.x, office.y, Math.max(office.zoom, bz)];
-  }
-
   // en skylt har tangentbordsfokus: visa den (korsningens låsta x, skyltens höjd)
   if (state.signFocus && state.mode === 'scroll') {
     const choice = CHOICES[state.signFocus];
@@ -226,7 +228,7 @@ export function camTarget(p) {
 
   if (rects && state.compact) {
     const target = compactTarget(v, bz, p, rects);
-    if (isMobile() && state.curStop?.id === 'kontakt') target[1] -= mobileKontakt.shift;
+    if (isMobile() && state.curStop && viewStop() === 'kontakt') target[1] -= mobileKontakt.shift;
     return target;
   }
 
@@ -242,8 +244,6 @@ function clampToWorld(v, x, y) {
   const mx = v.vw / 2 / v.z;
   const my = v.ay / v.z;
   const my2 = (v.vh - v.ay) / v.z;
-  // kontoret ligger nära världens överkant: inzoomat får kameran gå förbi kanten så att korten syns
-  if (state.officeOpen) return [clamp(x, mx, WORLD_W - mx), y];
   return [clamp(x, mx, WORLD_W - mx), clamp(y, my - 40, WORLD_H - my2 + 40)];
 }
 
@@ -268,12 +268,10 @@ export function applyCam() {
 }
 
 /*
- * Skarp text på kontoret. #world är normalt ett eget lager (will-change: transform) som
- * rastras i den zoom det skapades i; vid kontorets kraftiga inzoomning blir texten då suddig.
- * Klassen "sharp" tar bort lagret så att världen målas i exakt skala – men bara när kameran
- * står still: rör sig kameran utan lager måste hela världen målas om varje bildruta (~1 fps).
- * Lagret som skapas när kameran lämnar kontoret har kontorets zoom; när kameran stannat
- * görs det om (en bildruta utan lager) så att det rastras i den nya zoomen.
+ * Skarp text efter zoomändring. #world är normalt ett eget lager (will-change: transform) som
+ * rastras i den zoom det skapades i. Rör sig kameran utan lager måste hela världen målas om
+ * varje bildruta (~1 fps), så när kameran stannat efter en zoomändring görs lagret om
+ * (en bildruta utan lager) så att det rastras i den nya zoomen.
  */
 let worldSharp = false;
 let rescalePending = false;
@@ -292,10 +290,6 @@ export function updateWorldSharpness() {
   const camKey = `${state.cam.x},${state.cam.y},${state.zoom}`;
   const settled = camKey === lastCam;
   lastCam = camKey;
-  if (settled && state.officeOpen) {
-    setWorldSharp(true);
-    return;
-  }
   if (worldSharp) {
     // lagret skapas nu i aktuell zoom – efter en omskalningsbildruta behövs inget mer
     rescalePending = !rescaleFrame;

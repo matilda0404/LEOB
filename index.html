@@ -74,50 +74,48 @@
     <script type="importmap">
       {
         "imports": {
-          "./js/camera.js": "./js/camera.js?v=bb880f2228",
+          "./js/camera.js": "./js/camera.js?v=fab06699cd",
           "./js/car.js": "./js/car.js?v=5a4c29fdca",
           "./js/colors.js": "./js/colors.js?v=407b07973d",
           "./js/config.js": "./js/config.js?v=9f17c4ec9a",
-          "./js/driving.js": "./js/driving.js?v=e8434feb26",
+          "./js/driving.js": "./js/driving.js?v=ed83c3af2e",
           "./js/geometry.js": "./js/geometry.js?v=c447a0fabc",
-          "./js/layout.js": "./js/layout.js?v=750abaa29f",
-          "./js/main.js": "./js/main.js?v=46134d7d8d",
-          "./js/map.js": "./js/map.js?v=08f496adf1",
+          "./js/layout.js": "./js/layout.js?v=e47d49f594",
+          "./js/main.js": "./js/main.js?v=20be0f3c39",
+          "./js/map.js": "./js/map.js?v=20dad15143",
           "./js/menu.js": "./js/menu.js?v=f12f75e3bb",
-          "./js/office.js": "./js/office.js?v=3f117fb429",
           "./js/parking.js": "./js/parking.js?v=a47a3b2a48",
           "./js/parkingLot.js": "./js/parkingLot.js?v=faa5060f1d",
           "./js/roads.js": "./js/roads.js?v=9f01a358bb",
           "./js/routes.js": "./js/routes.js?v=b54bb739f3",
           "./js/scene.js": "./js/scene.js?v=0725d856c4",
           "./js/signs.js": "./js/signs.js?v=c67ebbcdb0",
-          "./js/state.js": "./js/state.js?v=ba2a8e4119",
+          "./js/state.js": "./js/state.js?v=7f6afa698d",
           "./js/stops.js": "./js/stops.js?v=3e80b101a3",
           "./js/util.js": "./js/util.js?v=9f641d9335",
           "./js/vehicles.js": "./js/vehicles.js?v=034dc2e724",
-          "./js/world.js": "./js/world.js?v=b961dfe40a"
+          "./js/world.js": "./js/world.js?v=2483b199b5"
         }
       }
     </script>
     <!-- Alla JS-moduler hämtas parallellt direkt i stället för nivå för nivå via import.
          Håll listan i synk med js/ (main.js och allt den importerar). -->
-    <link rel="modulepreload" href="js/main.js?v=46134d7d8d" />
+    <link rel="modulepreload" href="js/main.js?v=20be0f3c39" />
     <link rel="modulepreload" href="js/config.js?v=9f17c4ec9a" />
     <link rel="modulepreload" href="js/util.js?v=9f641d9335" />
-    <link rel="modulepreload" href="js/state.js?v=ba2a8e4119" />
+    <link rel="modulepreload" href="js/state.js?v=7f6afa698d" />
     <link rel="modulepreload" href="js/routes.js?v=b54bb739f3" />
     <link rel="modulepreload" href="js/signs.js?v=c67ebbcdb0" />
-    <link rel="modulepreload" href="js/layout.js?v=750abaa29f" />
+    <link rel="modulepreload" href="js/layout.js?v=e47d49f594" />
     <link rel="modulepreload" href="js/parkingLot.js?v=faa5060f1d" />
-    <link rel="modulepreload" href="js/world.js?v=b961dfe40a" />
+    <link rel="modulepreload" href="js/world.js?v=2483b199b5" />
     <link rel="modulepreload" href="js/scene.js?v=0725d856c4" />
     <link rel="modulepreload" href="js/car.js?v=5a4c29fdca" />
-    <link rel="modulepreload" href="js/camera.js?v=bb880f2228" />
+    <link rel="modulepreload" href="js/camera.js?v=fab06699cd" />
     <link rel="modulepreload" href="js/stops.js?v=3e80b101a3" />
-    <link rel="modulepreload" href="js/driving.js?v=e8434feb26" />
+    <link rel="modulepreload" href="js/driving.js?v=ed83c3af2e" />
     <link rel="modulepreload" href="js/parking.js?v=a47a3b2a48" />
-    <link rel="modulepreload" href="js/office.js?v=3f117fb429" />
-    <link rel="modulepreload" href="js/map.js?v=08f496adf1" />
+    <link rel="modulepreload" href="js/map.js?v=20dad15143" />
     <link rel="modulepreload" href="js/menu.js?v=f12f75e3bb" />
     <link rel="modulepreload" href="js/geometry.js?v=c447a0fabc" />
     <link rel="modulepreload" href="js/colors.js?v=407b07973d" />
@@ -126,8 +124,8 @@
     <link rel="stylesheet" href="css/tokens.css?v=fc0b828b0e" />
     <link rel="stylesheet" href="css/base.css?v=3482586eb2" />
     <link rel="stylesheet" href="css/layout.css?v=f86378ca02" />
-    <link rel="stylesheet" href="css/components.css?v=8e84970749" />
-    <link rel="stylesheet" href="css/responsive.css?v=f6f53a0a7e" />
+    <link rel="stylesheet" href="css/components.css?v=034f9b0d01" />
+    <link rel="stylesheet" href="css/responsive.css?v=b29146362e" />
     <!-- utan JS visas kartan direkt (annars döljs den tills JS placerat allt, se layout.css) -->
     <noscript>
       <style>
@@ -581,24 +579,6 @@
                 återkommer vi.
               </p>
             </div>
-            <div class="row row--spaced">
-              <button class="pillbtn" data-act="visit">
-                Hitta kontaktuppgifter<svg
-                  class="arr arr--right"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M12 4v15M5.5 12.5 12 19l6.5-6.5"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.6"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  />
-                </svg>
-              </button>
-            </div>
           </div>
           <form class="kform" novalidate hidden>
             <label>Namn<input name="namn" autocomplete="name" /></label>
@@ -623,35 +603,35 @@
             <p class="formMsg" role="status" hidden></p>
           </form>
 
-          <!-- Kontaktpersonerna för skärmläsare (personkorten nedan är visuella och dolda för dem) -->
-          <ul class="sr" id="srPeople" aria-label="Kontaktpersoner">
+          <!-- Kontaktpersonerna i kortet (mobil/platta); större skärmar visar personkorten ovanför kontoret -->
+          <ul class="kpeople" aria-label="Kontaktpersoner">
             <li>
-              Niclas Sjöblom, VD / prylbilsförare / montör:
-              <a href="tel:+46702308344" tabindex="-1">070-230 83 44</a>
+              <strong>Niclas Sjöblom</strong><span>VD / prylbilsförare / montör</span
+              ><a href="tel:+46702308344">070-230 83 44</a>
             </li>
             <li>
-              Björn Sjöblom, ekonomiansvarig / arbetskoordinator / montör:
-              <a href="tel:+46705086477" tabindex="-1">070-508 64 77</a>
+              <strong>Björn Sjöblom</strong><span>Ekonomiansvarig / arbetskoordinator / montör</span
+              ><a href="tel:+46705086477">070-508 64 77</a>
             </li>
             <li>
-              Anders Nord, prylbilsförare / montör:
-              <a href="tel:+46702108004" tabindex="-1">070-210 80 04</a>
+              <strong>Anders Nord</strong><span>Prylbilsförare / montör</span
+              ><a href="tel:+46702108004">070-210 80 04</a>
             </li>
           </ul>
         </section>
 
-        <!-- Kontaktpersoner (ovanför kontoret). Dolda för skärmläsare och Tab tills kontoret visas (office.js) -->
-        <div class="wcard pcard" data-lit="kontakt kontor" aria-hidden="true">
+        <!-- Kontaktpersoner ovanför kontoret (laptop/desktop); linjer går ned till deras fönster -->
+        <div class="wcard pcard" data-lit="kontakt kontor">
           <strong>Niclas Sjöblom</strong><span>VD / prylbilsförare / montör</span
-          ><a href="tel:+46702308344" tabindex="-1">070-230 83 44</a>
+          ><a href="tel:+46702308344">070-230 83 44</a>
         </div>
-        <div class="wcard pcard" data-lit="kontakt kontor" aria-hidden="true">
+        <div class="wcard pcard" data-lit="kontakt kontor">
           <strong>Björn Sjöblom</strong><span>Ekonomiansvarig / arbetskoordinator / montör</span
-          ><a href="tel:+46705086477" tabindex="-1">070-508 64 77</a>
+          ><a href="tel:+46705086477">070-508 64 77</a>
         </div>
-        <div class="wcard pcard" data-lit="kontakt kontor" aria-hidden="true">
+        <div class="wcard pcard" data-lit="kontakt kontor">
           <strong>Anders Nord</strong><span>Prylbilsförare / montör</span
-          ><a href="tel:+46702108004" tabindex="-1">070-210 80 04</a>
+          ><a href="tel:+46702108004">070-210 80 04</a>
         </div>
 
         <div id="signs"></div>
@@ -709,23 +689,11 @@
         </div>
       </div>
     </div>
-    <button id="ofBack" class="pillbtn" type="button">
-      <svg class="arr arr--left" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M12 4v15M5.5 12.5 12 19l6.5-6.5"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.6"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        /></svg
-      >Tillbaka till vägen
-    </button>
     <div id="fade"></div>
     <div id="toast" role="status" aria-live="polite"></div>
     <!-- Meddelar skärmläsare vilket stopp bilen kommit fram till (fylls av JS) -->
     <p id="stopStatus" class="sr" role="status"></p>
 
-    <script type="module" src="js/main.js?v=46134d7d8d"></script>
+    <script type="module" src="js/main.js?v=20be0f3c39"></script>
   </body>
 </html>

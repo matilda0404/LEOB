@@ -5,9 +5,10 @@
  * OBS: ordningen på initieringen och på layoutstegen vid storleksändring är
  * densamma som i originalet – flera steg mäter DOM:en som tidigare steg har ändrat.
  */
-import { reduceMotion, breakpoint, START_BREAKPOINT } from './config.js';
+import { OFFICE, reduceMotion, breakpoint, START_BREAKPOINT } from './config.js';
 import { byId, clamp, holdContentEdges, releaseContentEdges } from './util.js';
-import { state } from './state.js';
+import { state, officeYardY } from './state.js';
+import { firstS } from './geometry.js';
 import {
   routes,
   MARKS,
@@ -48,17 +49,8 @@ import { initScene, scenePlay } from './scene.js';
 import { placeVehicle, renderCar, stepHeading } from './car.js';
 import { applyCam, camTarget, nodeNow, viewport, updateWorldSharpness } from './camera.js';
 import { onStop, focusStopHeading } from './stops.js';
-import {
-  drive,
-  choose,
-  goStop,
-  driveStart,
-  contact,
-  visitOffice,
-  jumpCameraToCar,
-} from './driving.js';
+import { drive, choose, goStop, driveStart, contact, jumpCameraToCar } from './driving.js';
 import { renderParking, hitchTrailer } from './parking.js';
-import { initOffice, openOffice, closeOffice, officeParkS, layoutOfficeZoom } from './office.js';
 import { initMap, makeMap, updateMini, isMapOpen } from './map.js';
 import { initMenu } from './menu.js';
 
@@ -68,8 +60,6 @@ function relayoutPeople() {
     drawWorld();
     syncPoles(); // drawWorld ritar om vägarnas SVG, där stolparna ligger
   }
-  // layoutPeople återställer korten – är kontoret inzoomat läggs de ut på nytt
-  if (state.officeOpen) layoutOfficeZoom();
 }
 
 /* ================= Layout av kort och skyltar ================= */
@@ -101,20 +91,14 @@ initWorldSize();
 snapSigns();
 alignHomeButton(); // vid storleksändring körs den i redrawAll (efter att vägarna ritats om)
 
-/* ================= Karta och kontor ================= */
+/* ================= Karta ================= */
 
 initMap();
-initOffice();
 
 /* ================= Inmatning ================= */
 
 /** Scroll ignoreras när kartan är öppen eller en animation pågår. */
-const busy = () =>
-  isMapOpen() ||
-  state.mode !== 'scroll' ||
-  state.parkAnim ||
-  state.officeBusy ||
-  state.officeReturn;
+const busy = () => isMapOpen() || state.mode !== 'scroll' || state.parkAnim;
 
 /** Scroll, svep eller piltangent: flytta målpunkten (kameran följer bilen igen). */
 function scrollBy(delta) {
@@ -195,8 +179,6 @@ document.addEventListener('click', (e) => {
   const act = actEl.dataset.act;
   if (act === 'kontakt') {
     contact();
-  } else if (act === 'visit') {
-    visitOffice();
   } else if (act === 'drivestart') {
     driveStart();
   } else if (act === 'replay') {
@@ -239,10 +221,12 @@ document.addEventListener('focusin', (e) => {
   if (!el.closest || !keyboardFocus(el)) return;
   const sign = el.closest('#signs .sign');
   state.signFocus = sign ? Object.keys(signButtons).find((key) => signButtons[key] === sign) : null;
-  const card = el.closest('[data-stop]') || (el.closest('#parking') && byId('c-lot'));
+  // personkorten och parkeringen hör till stoppen Kontakt och Parkering
+  const card =
+    el.closest('[data-stop]') ||
+    (el.closest('#parking') && byId('c-lot')) ||
+    (el.closest('.pcard') && byId('c-kontakt'));
   focusCard = card || null;
-  // fokus på ett annat kort medan kontoret är inzoomat (t.ex. Shift+Tab): zooma ut till vägen
-  if (card && state.officeOpen) closeOffice(true);
 });
 document.addEventListener('focusout', (e) => {
   if (e.target.closest && e.target.closest('#signs .sign')) state.signFocus = null;
@@ -250,7 +234,7 @@ document.addEventListener('focusout', (e) => {
 
 /** Kör till kortet med fokus när bilen är ledig (om kortet inte redan är aktivt). */
 function followFocus() {
-  if (!focusCard || state.mode !== 'scroll' || state.officeBusy || isMapOpen()) return;
+  if (!focusCard || state.mode !== 'scroll' || isMapOpen()) return;
   const card = focusCard;
   focusCard = null;
   if (!card.classList.contains('lit')) goStop(card.dataset.stop);
@@ -264,8 +248,14 @@ let lastNode = null;
 let carSayKey = null; // senaste position för bilens pratbubbla
 
 /** Vid vägens slut eller början: kör vidare genom rondellen (eller stanna). */
+/** Kontakt-vägen slutar där bilen parkerar på kontorets gård (gårdens läge beror på layouten). */
+function routeEnd() {
+  if (state.route !== 'K') return routes[state.route].length;
+  return firstS(routes.K, (p) => p.x > OFFICE.roadX - 40 && p.y <= officeYardY() + 60);
+}
+
 function handleRouteEnds() {
-  const L = routes[state.route].length;
+  const L = routeEnd();
   if (state.route === 'ring') {
     // ringen: scroll förbi slutet kör genom övre rondellen ned till Om-vägen
     if (state.targetS > L + 25) {
@@ -304,23 +294,10 @@ function handleRouteEnds() {
   if (state.targetS > L) state.targetS = L;
 }
 
-/** Automatiska mål: tillbaka från kontoret / fram till kontoret. */
-function autoTargets() {
-  if (state.officeReturn) {
-    if (state.route === 'K' && state.s > MARKS.kontakt + 2) state.targetS = MARKS.kontakt;
-    else state.officeReturn = false;
-  }
-  if (state.officeAuto) {
-    if (state.route === 'K' && state.s < officeParkS() - 1) state.targetS = officeParkS();
-    else state.officeAuto = false;
-  }
-}
-
 /** Scrolläge: kör till nästa väg vid vägslut och flytta bilen mot målpunkten. */
 function updateScroll(dt) {
   handleRouteEnds();
   if (state.mode !== 'scroll') return;
-  autoTargets();
 
   state.targetS = clamp(state.targetS, state.s - 350, state.s + 350);
   const prev = state.s;
@@ -368,19 +345,6 @@ function updateLabels(p) {
   }
 }
 
-/** Kontoret: zooma in när bilen kör förbi kontorsmarkeringen framåt, ut när den backar. */
-function updateOffice() {
-  if (state.mode !== 'scroll' || state.route !== 'K') return;
-  if (
-    !state.officeOpen &&
-    !state.officeReturn &&
-    state.s > MARKS.kontor &&
-    state.headingTarget === 0
-  )
-    openOffice();
-  else if (state.officeOpen && state.s < MARKS.kontor - 70) closeOffice();
-}
-
 function loop(t) {
   // dt i "bildrutor à 60 fps", begränsad till 0,25–3
   const dt = lastTime ? clamp((t - lastTime) / 16.667, 0.25, 3) : 1;
@@ -391,8 +355,7 @@ function loop(t) {
     redrawAll();
   }
   followFocus();
-  if (state.officeOpen && (state.mode !== 'scroll' || state.route !== 'K')) closeOffice();
-  if (state.mode === 'scroll' && !state.officeBusy && state.pendingGo) {
+  if (state.mode === 'scroll' && state.pendingGo) {
     const { id, focus } = state.pendingGo;
     state.pendingGo = null;
     goStop(id, focus);
@@ -402,7 +365,6 @@ function loop(t) {
     state.pendingFocus = null;
   }
   if (state.mode === 'scroll') updateScroll(dt);
-  updateOffice();
 
   const p = placeVehicle(dt);
   const stop = state.mode === 'drive' ? null : stopAt(state.route, state.s);
@@ -445,7 +407,6 @@ function redrawAll() {
   renderParking();
   snapSigns();
   alignHomeButton();
-  if (state.officeOpen) layoutOfficeZoom(); // linjerna till personkorten ritades om
 }
 
 alignLot();
@@ -467,7 +428,6 @@ if (document.fonts) {
     layoutPeople();
     measureCards();
     if (layoutKey() !== before) redrawAll();
-    else if (state.officeOpen) layoutOfficeZoom(); // layoutPeople återställde personkorten
   });
 }
 

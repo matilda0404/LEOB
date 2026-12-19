@@ -12,12 +12,12 @@
 
   /* breda skärmar visar grannstoppens kort i marginalen: bara det aktiva stoppets kort syns
      (opacity i stället för visibility så att alla kort finns kvar för skärmläsare) */
-  .wcard:not(.lit, .pcard) {
+  .wcard:not(.lit) {
     opacity: 0;
     pointer-events: none;
   }
 
-  .wcard:not(.pcard) {
+  .wcard {
     transition:
       filter 0.7s ease,
       box-shadow 0.7s ease,
@@ -294,27 +294,6 @@
     content: '';
     position: absolute;
     inset: calc(-6px / var(--z, 0.8)) 0;
-  }
-
-  /* "Hitta kontaktuppgifter": samma höjd som "Scrolla för att köra" (ramen 1 px räknas in) */
-  #c-kontakt .pillbtn {
-    position: relative;
-    min-height: 0;
-    gap: calc(6px / var(--z, 0.8));
-    padding: calc(6.8px / var(--z, 0.8)) calc(11px / var(--z, 0.8));
-    line-height: normal;
-    white-space: nowrap;
-  }
-
-  #c-kontakt .pillbtn::after {
-    content: '';
-    position: absolute;
-    inset: calc(-6px / var(--z, 0.8)) 0;
-  }
-
-  /* Tillbaka-knappen ligger utanför världen och skalas inte */
-  #ofBack {
-    min-height: 44px;
   }
 
   /* Hemtexten radbryts smalare */
