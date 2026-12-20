@@ -81,14 +81,14 @@
           "./js/driving.js": "./js/driving.js?v=ed83c3af2e",
           "./js/geometry.js": "./js/geometry.js?v=c447a0fabc",
           "./js/layout.js": "./js/layout.js?v=0e0890385d",
-          "./js/main.js": "./js/main.js?v=774644478e",
+          "./js/main.js": "./js/main.js?v=fca590e2a8",
           "./js/map.js": "./js/map.js?v=20dad15143",
           "./js/menu.js": "./js/menu.js?v=f12f75e3bb",
           "./js/parking.js": "./js/parking.js?v=a47a3b2a48",
           "./js/parkingLot.js": "./js/parkingLot.js?v=faa5060f1d",
           "./js/roads.js": "./js/roads.js?v=9f01a358bb",
           "./js/routes.js": "./js/routes.js?v=97ce84155f",
-          "./js/scene.js": "./js/scene.js?v=0725d856c4",
+          "./js/scene.js": "./js/scene.js?v=68a0618ce9",
           "./js/signs.js": "./js/signs.js?v=c67ebbcdb0",
           "./js/state.js": "./js/state.js?v=7f6afa698d",
           "./js/stops.js": "./js/stops.js?v=3e80b101a3",
@@ -100,7 +100,7 @@
     </script>
     <!-- Alla JS-moduler hämtas parallellt direkt i stället för nivå för nivå via import.
          Håll listan i synk med js/ (main.js och allt den importerar). -->
-    <link rel="modulepreload" href="js/main.js?v=774644478e" />
+    <link rel="modulepreload" href="js/main.js?v=fca590e2a8" />
     <link rel="modulepreload" href="js/config.js?v=6d3db91f04" />
     <link rel="modulepreload" href="js/util.js?v=9f641d9335" />
     <link rel="modulepreload" href="js/state.js?v=7f6afa698d" />
@@ -109,7 +109,7 @@
     <link rel="modulepreload" href="js/layout.js?v=0e0890385d" />
     <link rel="modulepreload" href="js/parkingLot.js?v=faa5060f1d" />
     <link rel="modulepreload" href="js/world.js?v=a902b506f1" />
-    <link rel="modulepreload" href="js/scene.js?v=0725d856c4" />
+    <link rel="modulepreload" href="js/scene.js?v=68a0618ce9" />
     <link rel="modulepreload" href="js/car.js?v=5a4c29fdca" />
     <link rel="modulepreload" href="js/camera.js?v=e0cb8448ef" />
     <link rel="modulepreload" href="js/stops.js?v=3e80b101a3" />
@@ -428,9 +428,7 @@
             reparerar skadan så att du kan färdas med trygghet igen.
           </p>
           <div class="row">
-            <button class="btn" data-act="kontakt">Begär offert</button>
-            <!-- samma som bubblans "Laga igen" i scenen, men nåbar med tangentbord och skärmläsare -->
-            <button class="btn small" data-act="replay" hidden>Laga igen</button>
+            <button class="btn" data-act="kontakt">Kontakta oss</button>
           </div>
         </section>
 
@@ -694,6 +692,6 @@
     <!-- Meddelar skärmläsare vilket stopp bilen kommit fram till (fylls av JS) -->
     <p id="stopStatus" class="sr" role="status"></p>
 
-    <script type="module" src="js/main.js?v=774644478e"></script>
+    <script type="module" src="js/main.js?v=fca590e2a8"></script>
   </body>
 </html>

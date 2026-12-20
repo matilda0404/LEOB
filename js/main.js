@@ -45,7 +45,7 @@ import {
 } from './layout.js';
 import { alignLot } from './parkingLot.js';
 import { initWorldSize, drawWorld } from './world.js';
-import { initScene, scenePlay } from './scene.js';
+import { initScene } from './scene.js';
 import { placeVehicle, renderCar, stepHeading } from './car.js';
 import { applyCam, camTarget, nodeNow, viewport, updateWorldSharpness } from './camera.js';
 import { onStop, focusStopHeading } from './stops.js';
@@ -181,8 +181,6 @@ document.addEventListener('click', (e) => {
     contact();
   } else if (act === 'drivestart') {
     driveStart();
-  } else if (act === 'replay') {
-    scenePlay();
   } else if (act === 'unhitch') {
     if (state.hitched && !state.parkAnim && state.mode === 'scroll') hitchTrailer(false);
   }
