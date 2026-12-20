@@ -23,7 +23,11 @@ Layoutlogiken skiljer sig i både CSS och JS och måste hållas i synk:
 
 ```
 leob-ab/
-├── index.html            # All markup: header/nav, världen med kort, modaler
+├── index.html            # All markup: header/nav, världen med kort, modaler (= sidan Hem)
+├── tjanster/ fordon/ kontakt/
+│                         # index.html i varje: GENERERADE från index.html av
+│                         # scripts/build-pages.mjs – redigera aldrig dem direkt
+├── scripts/              # stamp-assets.mjs (versionsstämplar), build-pages.mjs (undersidor)
 ├── css/                  # Stilar uppdelade per ansvar (tokens, bas, layout,
 │                         # komponenter, responsivitet)
 ├── js/                   # ES-moduler uppdelade per ansvar (konfiguration,
@@ -61,6 +65,7 @@ Inga ramverk och inga onödiga beroenden. Lägg bara till ett beroende efter avs
 - **Kommentarer på svenska**, korta, där logiken inte är självklar (förklara _varför_, t.ex. `/* mobil: bildtext under bilden */`).
 - **ES-moduler** (`import`/`export`, `<script type="module">`). Inga globala variabler.
 - **Versionsstämplar:** `index.html` laddar css/js med `?v=<hash>` och en import map, så att webbläsarens cache aldrig blandar gamla och nya filer. Kör `npm run stamp` efter varje ändring i `css/` eller `js/` (`npm run lint` failar annars).
+- **Fyra sidor:** Hem (`/`), Tjänster (`/tjanster/`), Fordon (`/fordon/`) och Kontakt (`/kontakt/`). Alla laddar samma värld men börjar vid sitt eget stopp; titel, beskrivning och startstopp står i `js/pages.js`. När bilen når en annan menydel byts adressen med `history.pushState` (ingen omladdning), och bakåtknappen kör tillbaka. Alla sidor har `<base>` mot sajtens rot så relativa adresser håller efter adressbytet. Undersidorna skrivs av `npm run stamp` – redigera bara `index.html`.
 - **Ny modul i `js/`** kräver en `<link rel="modulepreload" href="js/<fil>.js" />`-rad i `index.html` (och en borttagen modul att raden tas bort), annars laddas modulen sent i en kedja. `tests/modulepreload.spec.js` kontrollerar att listan stämmer med filerna i `js/`.
 - **Beskrivande namn** på engelska eller svenska, konsekvent inom en fil. `const` före `let`, aldrig `var`.
 - **Behåll id, klasser och `data-*`** som andra delar är beroende av (`#car`, `#world`, `data-stop`, `data-go` …).
@@ -121,9 +126,9 @@ npm test                 # Playwright: 6 bredder × Chromium/Firefox/WebKit
 npm run test:chromium    # snabbare körning i bara Chromium
 npm run lint             # ESLint (js/) + Stylelint (css/) + Prettier-kontroll
 npm run format           # Prettier skriver om alla filer
-npm run stamp            # versionsstämplar css/js i index.html – kör efter varje ändring i css/ eller js/
+npm run stamp            # versionsstämplar css/js i index.html och skriver undersidorna – kör efter varje ändring
 ```
 
-Testerna i `tests/responsive.spec.js` kontrollerar för varje bredd att sidan laddar utan `pageerror`, att `body` inte har horisontellt överflöde, att header och logotyp syns, att scroll flyttar bilen (`#car` byter `transform`) och att hamburgarmenyn fungerar under 700 px. `tests/modulepreload.spec.js` kontrollerar att `index.html` förladdar exakt modulerna i `js/`.
+Testerna i `tests/responsive.spec.js` kontrollerar för varje bredd att sidan laddar utan `pageerror`, att `body` inte har horisontellt överflöde, att header och logotyp syns, att scroll flyttar bilen (`#car` byter `transform`) och att hamburgarmenyn fungerar under 700 px. `tests/modulepreload.spec.js` kontrollerar att `index.html` förladdar exakt modulerna i `js/`. `tests/pages.spec.js` kontrollerar de fyra sidornas adress, titel och startstopp samt menyklick och bakåtknapp.
 
 Innan en ändring anses klar: `npm run lint` och `npm test` ska vara gröna.

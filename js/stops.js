@@ -6,6 +6,7 @@ import { $, $$ } from './util.js';
 import { HEADER_H, isCompact } from './config.js';
 import { playSceneOnce } from './scene.js';
 import { CHOICES, signButtons, setSignClass } from './signs.js';
+import { PAGES, pageUrl } from './pages.js';
 
 /** Stoppens namn: läses upp för skärmläsare ("Du är vid: …"). */
 export const STOP_NAMES = {
@@ -92,6 +93,30 @@ const visibility = new IntersectionObserver(
 );
 cards.forEach((card) => visibility.observe(card));
 
+/*
+ * Sidorna: menyvalen är egna HTML-sidor (pages.js). När bilen kommer till ett stopp på en
+ * annan sida byts adressen och titeln utan omladdning, så att bakåtknappen och delade
+ * länkar fungerar.
+ */
+let currentPage = document.documentElement.dataset.page || 'hem';
+
+/** Sidan (menyvalets data-page) som stoppet hör till, t.ex. akut → tjanster. */
+export const pageKeyOf = (stopId) =>
+  menuLinks.find((link) => (link.dataset.sec || '').split(' ').includes(stopId))?.dataset.page;
+
+/** Sätter aktuell sida utan att lägga till något i historiken (start och bakåtknapp). */
+export function setCurrentPage(key) {
+  currentPage = key;
+  document.title = PAGES[key].title;
+}
+
+function updatePage(stopId) {
+  const key = pageKeyOf(stopId);
+  if (!key || key === currentPage) return;
+  setCurrentPage(key);
+  history.pushState({ page: key }, '', pageUrl(key));
+}
+
 /** Anropas när bilen kommer till ett nytt stopp (eller lämnar alla, stop = null). */
 export function onStop(stop) {
   currentStop = stop;
@@ -103,6 +128,7 @@ export function onStop(stop) {
     else link.removeAttribute('aria-current');
   });
   if (stop) {
+    updatePage(stop.id);
     hideSignsToCurrentPage(stop.id);
     // samma text igen (t.ex. efter en körning tillbaka) läses inte upp på nytt
     const text = `Du är vid: ${STOP_NAMES[stop.id].name}`;

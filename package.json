@@ -8,10 +8,10 @@
     "dev": "serve . -l 8080",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint js/ && stylelint \"css/**/*.css\" && prettier --check . && node scripts/stamp-assets.mjs --check",
+    "lint": "eslint js/ && stylelint \"css/**/*.css\" && prettier --check . && node scripts/stamp-assets.mjs --check && node scripts/build-pages.mjs --check",
     "test": "playwright test",
     "test:chromium": "playwright test --project=chromium",
-    "stamp": "node scripts/stamp-assets.mjs"
+    "stamp": "node scripts/stamp-assets.mjs && node scripts/build-pages.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

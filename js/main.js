@@ -9,15 +9,7 @@ import { IS_MOBILE, OFFICE, reduceMotion, breakpoint, START_BREAKPOINT } from '.
 import { byId, clamp, holdContentEdges, releaseContentEdges } from './util.js';
 import { state, officeYardY } from './state.js';
 import { firstS } from './geometry.js';
-import {
-  routes,
-  MARKS,
-  ROUNDABOUT_ARMS,
-  STOP_TARGETS,
-  arcRoute,
-  fullSegment,
-  stopAt,
-} from './routes.js';
+import { routes, ROUNDABOUT_ARMS, STOP_TARGETS, arcRoute, fullSegment, stopAt } from './routes.js';
 import {
   CHOICES,
   signButtons,
@@ -48,7 +40,8 @@ import { initWorldSize, drawWorld } from './world.js';
 import { initScene } from './scene.js';
 import { placeVehicle, renderCar, stepHeading } from './car.js';
 import { applyCam, camTarget, nodeNow, viewport, updateWorldSharpness } from './camera.js';
-import { onStop, focusStopHeading } from './stops.js';
+import { onStop, focusStopHeading, setCurrentPage } from './stops.js';
+import { PAGES, pageUrl, pageFromLocation } from './pages.js';
 import { drive, choose, goStop, driveStart, contact, jumpCameraToCar } from './driving.js';
 import { renderParking, hitchTrailer } from './parking.js';
 import { initMap, makeMap, updateMini, isMapOpen } from './map.js';
@@ -509,19 +502,31 @@ new ResizeObserver(() => {
 
 viewport(); // sätter state.compact och startzoom innan första stoppet visas
 
-// startläge: stoppet före en omladdning vid brytpunkt, Kontakt om adressen slutar på #kontakt, annars Hem
+/*
+ * Startsida: den här HTML-filens sida (data-page). Gamla länkar som …/#kontakt pekar på
+ * motsvarande sida, och adressen skrivs om till sidans egen.
+ */
+let startPage = document.documentElement.dataset.page || 'hem';
+const legacyPage = location.hash.slice(1);
+if (startPage === 'hem' && PAGES[legacyPage] && legacyPage !== 'hem') {
+  startPage = legacyPage;
+  history.replaceState({ page: startPage }, '', pageUrl(startPage));
+}
+setCurrentPage(startPage);
+
+// startläge: stoppet före en omladdning vid brytpunkt, annars sidans eget stopp
 const reloadStop = sessionStorage.getItem(RELOAD_STOP_KEY);
 sessionStorage.removeItem(RELOAD_STOP_KEY);
-if (reloadStop && STOP_TARGETS[reloadStop]) {
-  [state.route, state.s] = STOP_TARGETS[reloadStop]();
-  state.targetS = state.s;
-} else if (location.hash === '#kontakt') {
-  state.route = 'K';
-  state.s = state.targetS = MARKS.kontakt;
-} else {
-  state.route = 'ring';
-  state.s = state.targetS = routes.ring.length;
-}
+const startStop = reloadStop && STOP_TARGETS[reloadStop] ? reloadStop : PAGES[startPage].start;
+[state.route, state.s] = STOP_TARGETS[startStop]();
+state.targetS = state.s;
+
+// bakåt/framåt i webbläsaren: kör (eller blända) till den sidans stopp utan ny historikpost
+addEventListener('popstate', () => {
+  const page = pageFromLocation();
+  setCurrentPage(page);
+  goStop(PAGES[page].start);
+});
 state.poseRoute = state.route;
 state.poseS = state.s;
 jumpCameraToCar();

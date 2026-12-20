@@ -4,3 +4,7 @@ playwright-report/
 package-lock.json
 img/
 *.zip
+# genereras från index.html av scripts/build-pages.mjs
+tjanster/
+fordon/
+kontakt/
