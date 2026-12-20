@@ -594,16 +594,8 @@ form.kform textarea {
 }
 
 #c-kontakt .kpeople a {
-  position: relative;
   grid-column: 2;
   grid-row: 1;
-}
-
-/* minst 44 px hög träffyta utan att raden blir högre */
-#c-kontakt .kpeople a::after {
-  content: '';
-  position: absolute;
-  inset: calc(-12px / var(--z, 0.8)) calc(-8px / var(--z, 0.8));
 }
 
 @media (max-width: 899.98px) {
@@ -1417,4 +1409,41 @@ body.map-open #minimap {
 
 .youare.left {
   transform: translate(calc(-100% - 16px), -50%);
+}
+
+/* ---------- Träffytor: minst 44 × 44 px på skärmen ---------- */
+
+/* Den synliga knappen får vara mindre; ett osynligt ::after-lager centrerat över
+   elementet gör träffytan minst 44 × 44 px. I världen är allt skalat med --z. */
+header.top nav a,
+.btn,
+.tip,
+.wcard.pcard a,
+#c-kontakt .kpeople a {
+  position: relative;
+}
+
+header.top nav a::after,
+.btn::after,
+.mlabel::after,
+.tip::after,
+.parked::after,
+.wcard.pcard a::after,
+#c-kontakt .kpeople a::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+.wcard .btn::after,
+.tip::after,
+.parked::after,
+.wcard.pcard a::after,
+#c-kontakt .kpeople a::after {
+  width: max(100%, calc(44px / var(--z, 0.8)));
+  height: max(100%, calc(44px / var(--z, 0.8)));
 }
