@@ -62,8 +62,6 @@ export const HEADER_H = 66;
 export const MOBILE_HOME_X = 2520;
 export const MOBILE_AKUT_X = 3940; // kamerans x vid olyckan så att bilen syns
 export const MOBILE_TJANSTER_X = 3940;
-// kamerans x vid Kontakt på mobil: kontaktkortet i full bredd ovanför kontoret, de tända fönstren i bild
-export const MOBILE_KONTAKT_X = 4220;
 
 /** Kamerans x på Hem-sidan; kort och skyltar där linjeras mot den. */
 export const homeCamX = () =>
@@ -73,7 +71,8 @@ export const homeCamX = () =>
  * Kontoret i slutet av Kontakt-vägen: vänsterkant, bredd, x där vägen slutar
  * framför byggnaden och gårdens nederkant.
  */
-export const OFFICE = { x: 4110, w: 740, roadX: 4440, yardBottom: 1630 };
+// mobil: byggnaden längre åt vänster (linjerar med kontaktkortet) och vägen går rakt under den
+export const OFFICE = { x: IS_MOBILE ? 3800 : 4110, w: 740, roadX: 4440, yardBottom: 1630 };
 
 /** Kontorets bottenvåning: sju fönster (tre tända) till vänster om garaget. */
 export const OFFICE_LIT_WINDOWS = [1, 3, 5];

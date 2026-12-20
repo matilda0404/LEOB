@@ -53,6 +53,9 @@ export const PATHS = {
 };
 
 if (IS_MOBILE) {
+  /* Kontakt-vägen fortsätter rakt under kontoret (ingen gård) */
+  PATHS.K = 'M2810,1400 L5300,1400';
+  PATHS.Kv = PATHS.K;
   /* Om-svängen går inte lika långt åt vänster */
   PATHS.dw1 = PATHS.dw1.replace('M1100,5290', 'M1380,5290');
   /* Om-svängen utdragen i höjdled så att den slutar under Om-kortet */

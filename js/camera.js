@@ -7,7 +7,6 @@ import {
   HEADER_H,
   MOBILE_AKUT_X,
   MOBILE_TJANSTER_X,
-  MOBILE_KONTAKT_X,
   OFFICE,
   WORLD_W,
   WORLD_H,
@@ -23,7 +22,7 @@ import {
 import { byId, clamp, toRad } from './util.js';
 import { routes } from './routes.js';
 import { CHOICES } from './signs.js';
-import { CARDS, desktopLock, mobileHome } from './layout.js';
+import { CARDS, desktopLock, mobileHome, mobileKontaktLock } from './layout.js';
 import { LOT } from './parkingLot.js';
 import { SCENE } from './scene.js';
 import { state, officeY } from './state.js';
@@ -125,7 +124,7 @@ function lockPositions() {
       home,
       fordon: 1700,
       tjanster: isMobile() ? MOBILE_TJANSTER_X : 4200,
-      kontakt: isMobile() ? MOBILE_KONTAKT_X : 4016,
+      kontakt: isMobile() ? mobileKontaktLock() : 4016,
     };
   }
   if (!isDesktop()) return { home, fordon: 1553, tjanster: 4016, kontakt: 4100 };

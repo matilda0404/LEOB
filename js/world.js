@@ -47,7 +47,7 @@ export function drawWorld() {
     y: oy,
     w: OFFICE.w,
     yardY: officeYardY(),
-    yardH: OFFICE.yardBottom - officeYardY(),
+    yardH: IS_MOBILE ? 0 : OFFICE.yardBottom - officeYardY(), // mobil: vägen går under byggnaden
   };
 
   let roads = drawRoadNetwork();
@@ -97,7 +97,7 @@ function officeSvg(office) {
      <path d="M0 0H24M0 6H24M0 12H24M6 0V6M18 6V12" stroke="#7a3427" stroke-width="1.4"/></pattern>
      <pattern id="clad" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#6f8ba3"/><rect width="3" height="10" fill="#5d778e"/></pattern>
      <pattern id="gravel" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#4b4d4c"/><circle cx="4" cy="5" r="1.2" fill="#5c5f5d"/><circle cx="13" cy="12" r="1" fill="#3e403f"/><circle cx="9" cy="16" r=".9" fill="#626563"/></pattern></defs>
-     <rect x="${x - 10}" y="${yardY}" width="${w + 20}" height="${yardH}" rx="16" fill="url(#gravel)" stroke="#3a3c3b" stroke-width="3"/>
+     ${yardH > 0 ? `<rect x="${x - 10}" y="${yardY}" width="${w + 20}" height="${yardH}" rx="16" fill="url(#gravel)" stroke="#3a3c3b" stroke-width="3"/>` : ''}
      <rect x="${x + 8}" y="${y + 10}" width="${w}" height="${bh}" fill="#000" opacity=".35"/>
      <rect x="${x}" y="${y}" width="${w}" height="${bh * 0.3}" fill="url(#clad)"/><rect x="${x}" y="${y}" width="${w}" height="6" fill="#4d6478"/>
      <rect x="${x}" y="${y + bh * 0.3}" width="${w}" height="${bh * 0.25}" fill="#3a2a24"/>`;
@@ -146,7 +146,7 @@ function officeSvg(office) {
   o += `<path id="peopleLines" d="${state.peopleLines}" fill="none" stroke="${COLOR.accent}" stroke-width="3.5" stroke-dasharray="8 7"/>`;
 
   // parkeringsrutor på gården
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < (yardH > 0 ? 7 : 0); i++) {
     o += `<rect x="${x + 13 + i * 70}" y="${yardY + 60}" width="4" height="120" fill="#d9dcd7" opacity=".7"/>`;
   }
   return o;

@@ -5,7 +5,7 @@
  * OBS: ordningen på initieringen och på layoutstegen vid storleksändring är
  * densamma som i originalet – flera steg mäter DOM:en som tidigare steg har ändrat.
  */
-import { OFFICE, reduceMotion, breakpoint, START_BREAKPOINT } from './config.js';
+import { IS_MOBILE, OFFICE, reduceMotion, breakpoint, START_BREAKPOINT } from './config.js';
 import { byId, clamp, holdContentEdges, releaseContentEdges } from './util.js';
 import { state, officeYardY } from './state.js';
 import { firstS } from './geometry.js';
@@ -251,6 +251,8 @@ let carSayKey = null; // senaste position för bilens pratbubbla
 /** Kontakt-vägen slutar där bilen parkerar på kontorets gård (gårdens läge beror på layouten). */
 function routeEnd() {
   if (state.route !== 'K') return routes[state.route].length;
+  // mobil: vägen går rakt under kontoret; bilen stannar vid byggnadens högerkant
+  if (IS_MOBILE) return firstS(routes.K, (p) => p.x >= OFFICE.x + OFFICE.w);
   return firstS(routes.K, (p) => p.x > OFFICE.roadX - 40 && p.y <= officeYardY() + 60);
 }
 

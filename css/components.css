@@ -555,15 +555,17 @@ form.kform textarea {
   line-height: 1.2;
   white-space: nowrap;
   color: var(--color-accent);
-  text-decoration: none;
+  /* understrukna från början så att det syns att numren går att ringa */
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.2em;
 }
 
 .wcard.pcard a:hover,
 .wcard.pcard a:focus-visible,
 #c-kontakt .kpeople a:hover,
 #c-kontakt .kpeople a:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-thickness: 0.12em;
 }
 
 /* Mobil/platta: personerna som en lista i kontaktkortet (personkorten visas inte) */
