@@ -133,43 +133,43 @@ export function scenePlay() {
   }
 
   // först utbrister bilen "Oj då!", sedan (efter CAR_SAY_MS) börjar arbetaren
-  const CAR_SAY_MS = 2200;
+  const CAR_SAY_MS = 3400;
   const atAbs = (ms, fn) => timers.push(setTimeout(fn, ms));
   atAbs(200, () => carSay.classList.add('on'));
   atAbs(CAR_SAY_MS, () => carSay.classList.remove('on'));
 
   const at = (ms, fn) => atAbs(ms + CAR_SAY_MS, fn);
   at(300, () => say('Inga problem –', 'det löser vi!'));
-  at(2500, () => {
+  at(4100, () => {
     say('');
     scene.classList.add('walk');
     moveWorker(343, 124, 1400);
   });
-  at(3900, () => {
+  at(5500, () => {
     scene.classList.remove('walk');
     scene.classList.add('hammer');
   });
-  at(4500, () => scene.classList.add('fix1'));
-  at(5400, () => scene.classList.add('fix2'));
-  at(6300, () => scene.classList.add('fix3'));
-  at(7100, () => {
+  at(6100, () => scene.classList.add('fix1'));
+  at(7000, () => scene.classList.add('fix2'));
+  at(7900, () => scene.classList.add('fix3'));
+  at(8700, () => {
     scene.classList.remove('hammer');
     scene.classList.add('shine', 'done');
     say('Klart!', 'Som nytt igen.');
   });
-  at(8300, () => {
+  at(11900, () => {
     say('');
     turn(toDeg(Math.atan2(WORKER_HOME_Y - 124, WORKER_HOME_X - 343)) - 180);
   });
-  at(8800, () => {
+  at(12400, () => {
     scene.classList.add('walk');
     moveWorker(WORKER_HOME_X, WORKER_HOME_Y, 2200);
   });
-  at(11000, () => {
+  at(14600, () => {
     scene.classList.remove('walk');
     turn(0);
   });
-  at(11200, () => {
+  at(14800, () => {
     scene.classList.add('open');
     say('Vägen är', 'öppen igen!', true);
   });

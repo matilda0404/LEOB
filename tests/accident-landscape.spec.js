@@ -13,6 +13,7 @@ for (const viewport of VIEWPORTS) {
     test.use({ viewport });
 
     test('olyckskortet syns helt', async ({ page }) => {
+      test.setTimeout(60_000); // scenens dialog tar knappt 20 s
       await page.goto('/tjanster/');
       await expect(page.locator('#c-akut')).toHaveClass(/lit/);
       const box = (selector) => page.locator(selector).boundingBox();
@@ -34,7 +35,7 @@ for (const viewport of VIEWPORTS) {
       expect(covered).toBe(false);
 
       // sista (högsta) pratbubblan hamnar under kortet
-      await expect(page.locator('#bubBtn')).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator('#bubBtn')).toBeVisible({ timeout: 40_000 });
       const bubble = await box('#bubP');
       expect(bubble.y).toBeGreaterThanOrEqual(card.y + card.height);
     });
