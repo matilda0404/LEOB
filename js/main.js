@@ -382,7 +382,7 @@ function loop(t) {
   }
 
   // kameran glider mot målet (snabbare under körning och direkt efter en körning);
-  // sista biten av körningen hänger den med bilen (camera.js arrivalWeight)
+  // sista biten av körningen till Fordon hänger den med bilen (camera.js arrivalWeight)
   const [tx, ty, tz] = camTarget(p);
   if (
     state.camCatchUp &&

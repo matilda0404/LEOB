@@ -1,4 +1,4 @@
-// Kameran ska stå rätt när bilen stannar efter en körning – inte glida in i efterhand.
+// Kameran ska stå rätt när bilen stannar efter en körning till Fordon – inte glida in i efterhand.
 import { test, expect } from '@playwright/test';
 
 const VIEWPORTS = [
@@ -9,7 +9,7 @@ const VIEWPORTS = [
 // [väg bilen startar på (vid slutet), skylt som väljs]
 const TRIPS = [
   ['B', 'R2F'],
-  ['ring', 'K'],
+  ['T', 'J4F'],
 ];
 
 for (const viewport of VIEWPORTS) {

@@ -220,8 +220,8 @@ function compactTarget(v, bz, p, rects) {
 }
 
 /**
- * Kamerans mål [x, y, zoom] för bilens pose p. Sista biten av en körning följer kameran
- * bilen, så att vyn står rätt när bilen stannar (ingen glidning i efterhand).
+ * Kamerans mål [x, y, zoom] för bilens pose p. Sista biten av en körning till Fordon följer
+ * kameran bilen, så att vyn står rätt när bilen stannar (ingen glidning i efterhand).
  */
 export function camTarget(p) {
   const base = baseTarget(p);
@@ -233,13 +233,18 @@ export function camTarget(p) {
   return [base[0] + (tx - base[0]) * w, base[1] + (ty - base[1]) * w, base[2]];
 }
 
+/** Vägar där kameran landar med bilen (bara Fordon; på övriga glider den in till kortet). */
+const LANDING_ROUTES = ['F'];
+
 /**
  * Hur mycket kameran följer bilen mot slutvyn (0–1): 0 tidigt i körningen, tonas in under
- * näst sista segmentet (rondellbågen) och är 1 på sista vägen. Gäller inte parkeringen.
+ * näst sista segmentet (rondellbågen) och är 1 på sista vägen. Gäller bara vägarna i LANDING_ROUTES
+ * och inte parkeringen.
  */
 export function arrivalWeight() {
   const info = state.driveInfo;
   if (!info || state.mode !== 'drive' || state.parkAnim) return 0;
+  if (!LANDING_ROUTES.includes(info.end[0])) return 0;
   const last = info.segs.length - 1;
   if (info.i < last - 1) return 0;
   return last > 0 && info.i === last ? 1 : info.f;
@@ -311,9 +316,7 @@ function clampToWorld(v, x, y) {
   const my = v.ay / v.z;
   const my2 = (v.vh - v.ay) / v.z;
   // mobil: kontaktkortet står nära världens överkant, så kameran får gå förbi kanten där
-  // (även på väg dit, annars glider den sista biten efter att bilen stannat)
-  const toKontakt = state.driveInfo?.end[0] === 'K' || (state.curStop && viewStop() === 'kontakt');
-  const over = isMobile() && toKontakt ? 400 : 40;
+  const over = isMobile() && state.curStop && viewStop() === 'kontakt' ? 400 : 40;
   return [clamp(x, mx, WORLD_W - mx), clamp(y, my - over, WORLD_H - my2 + 40)];
 }
 
