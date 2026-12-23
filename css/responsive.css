@@ -12,17 +12,14 @@
 
   /* breda skärmar visar grannstoppens kort i marginalen: bara det aktiva stoppets kort syns
      (opacity i stället för visibility så att alla kort finns kvar för skärmläsare) */
-  .wcard:not(.lit) {
+  .wcard:not(.lit),
+  #c-hem:not(.lit) {
     opacity: 0;
     pointer-events: none;
   }
 
   .wcard {
-    transition:
-      filter 0.7s ease,
-      box-shadow 0.7s ease,
-      border-color 0.7s ease,
-      opacity 0.5s ease;
+    transition: opacity 0.5s ease;
   }
 }
 

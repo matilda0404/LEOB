@@ -27,6 +27,7 @@ const outside = $$('header.top, #view, #minimap');
 
 let miniWidth = 0; // minikartans bredd (mäts om efter storleksändring)
 let miniSizeKey = '';
+let miniUrl = null; // minikartans färdigritade bild
 let mapUrl = null; // blob-adressen till kartbilden (släpps när en ny skapas)
 let opener = null; // elementet som hade fokus när kartan öppnades
 
@@ -71,14 +72,48 @@ function drawMap() {
   mapUrl = URL.createObjectURL(
     new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }),
   );
-  miniImg.src = mapUrl;
+  drawMini(mapUrl);
   if (isMapOpen()) fullImg.src = mapUrl; // annars först när kartan öppnas
+}
+
+/**
+ * Minikartan visar en färdigritad bild av kartan. Som SVG ritades den om av webbläsaren
+ * medan den flyttades (mätt i WebKit: ungefär en femtedel av rittiden vid scroll).
+ */
+async function drawMini(url) {
+  const svg = new Image();
+  svg.src = url;
+  let src = url; // reserv: SVG:n direkt
+  try {
+    await svg.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(WORLD_W * miniScale() * Math.min(devicePixelRatio, 3));
+    canvas.height = Math.ceil((canvas.width * WORLD_H) / WORLD_W);
+    canvas.getContext('2d').drawImage(svg, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve));
+    if (blob) src = URL.createObjectURL(blob);
+  } catch {
+    // t.ex. om bilden inte får läsas tillbaka: visa SVG:n
+  }
+  if (url !== mapUrl) {
+    // en nyare karta har ritats under tiden
+    if (src !== url) URL.revokeObjectURL(src);
+    return;
+  }
+  if (miniUrl) URL.revokeObjectURL(miniUrl);
+  miniUrl = src === url ? null : src;
+  miniImg.src = src;
+}
+
+/** Minikartans skala: den visar 1100 (mobil 1500) världs-px. */
+function miniScale() {
+  if (!miniWidth) miniWidth = minimap.clientWidth;
+  return miniWidth / (state.compact ? 1500 : 1100);
 }
 
 /** Centrerar minikartan på bilen och vrider bilsymbolen. */
 export function updateMini(p) {
-  if (!miniWidth) miniWidth = minimap.clientWidth;
-  const scale = miniWidth / (state.compact ? 1500 : 1100); // kartan visar 1100 (mobil 1500) världs-px
+  const scale = miniScale();
   const sizeKey = WORLD_W * scale + '|' + WORLD_H * scale;
   if (sizeKey !== miniSizeKey) {
     miniSizeKey = sizeKey;

@@ -261,13 +261,13 @@ export function polyline(points) {
   return d;
 }
 
-/** SVG-bana (polyline) för delen s0–s1 av banan. */
-export function subPath(lut, s0, s1) {
+/** Punkterna [x, y] för delen s0–s1 av banan. */
+export function pathPoints(lut, s0, s1) {
   const i0 = Math.floor((s0 / lut.length) * lut.segments);
   const i1 = Math.ceil((s1 / lut.length) * lut.segments);
   const points = [];
   for (let i = i0; i <= i1; i++) points.push([lut.pts[i * 2], lut.pts[i * 2 + 1]]);
-  return polyline(points);
+  return points;
 }
 
 /**

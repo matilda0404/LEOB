@@ -5,10 +5,9 @@
 import { ROAD_W } from './config.js';
 import { COLOR } from './colors.js';
 import { f2, smoothstep, toRad, unitVec } from './util.js';
-import { curveSpans, polyline, subPath } from './geometry.js';
+import { curveSpans, pathPoints, polyline } from './geometry.js';
 import {
   routes,
-  PATHS,
   ROUNDABOUTS,
   RING_R,
   ARM_ANGLE,
@@ -151,9 +150,41 @@ const roadOutline = (g, first) =>
   polyline([...g].reverse().map((q) => offsetXY(q, -first(q)))).slice(1) +
   'Z';
 
-/** Fylld vägkropp: halv bredd + extra på båda sidor. */
+/*
+ * Vägarna ritas i bitar på CHUNK punkter (~800 px). Webbläsaren målar kartan ruta för ruta
+ * och hoppar över former utanför rutan – en hel väg i ett stycke måste däremot räknas
+ * igenom varje gång (mätt i WebKit/Safari: vägarna var den största delen av rittiden).
+ */
+const CHUNK = 100;
+
+/** Delar en lista i bitar. Bitarna delar ändpunkt, plus `overlap` punkter till. */
+function chunks(list, overlap = 0) {
+  const out = [];
+  for (let i = 0; i < list.length - 1; i += CHUNK) out.push(list.slice(i, i + CHUNK + 1 + overlap));
+  return out;
+}
+
+/** Linje genom punkterna [x, y], i bitar; streckningen fortsätter i samma takt mellan dem. */
+function chunkedLine(points, attrs, dash = '') {
+  let length = 0;
+  return chunks(points)
+    .map((part) => {
+      const offset = dash ? ` stroke-dasharray="${dash}" stroke-dashoffset="${f2(length)}"` : '';
+      for (let i = 1; i < part.length; i++)
+        length += Math.hypot(part[i][0] - part[i - 1][0], part[i][1] - part[i - 1][1]);
+      return `<path d="${polyline(part)}" fill="none"${offset} ${attrs}/>`;
+    })
+    .join('');
+}
+
+/** Fylld vägkropp: halv bredd + extra på båda sidor (bitarna överlappar, så inga skarvar syns). */
 function roadPolygon(g, extra, color) {
-  return `<path${asphaltClass(color)} d="${roadOutline(g, (q) => q.hw + extra)}" fill="${color}"/>`;
+  return chunks(g, 1)
+    .map(
+      (part) =>
+        `<path${asphaltClass(color)} d="${roadOutline(part, (q) => q.hw + extra)}" fill="${color}"/>`,
+    )
+    .join('');
 }
 
 /**
@@ -167,45 +198,56 @@ function offsetLine(
   width,
   { dash = '', from = 0, to = g.length - 1, attrs = '' } = {},
 ) {
-  const d = polyline(
-    g
-      .slice(from, to + 1)
-      .map((q) => offsetXY(q, typeof offset === 'function' ? offset(q) : offset)),
+  const points = g
+    .slice(from, to + 1)
+    .map((q) => offsetXY(q, typeof offset === 'function' ? offset(q) : offset));
+  return chunkedLine(
+    points,
+    `stroke="${color}" stroke-width="${width}" stroke-linejoin="round"${attrs}`,
+    dash,
   );
-  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linejoin="round"${attrs}/>`;
 }
 
 /** Räckesstolpar på båda sidor, var `gap` px mellan sträckorna from–to. */
 function railPosts(g, extra, len, gap, color, width, from, to) {
-  let d = '';
+  const posts = [];
   let next = from;
   for (const q of g) {
     if (q.s < from || q.s > to) continue;
     if (q.s >= next) {
       for (const side of [-1, 1])
-        d +=
+        posts.push(
           'M' +
-          offsetPoint(q, side * (q.hw + extra)) +
-          'L' +
-          offsetPoint(q, side * (q.hw + extra + len));
+            offsetPoint(q, side * (q.hw + extra)) +
+            'L' +
+            offsetPoint(q, side * (q.hw + extra + len)),
+        );
       next = q.s + gap;
     }
   }
-  return `<path d="${d}" stroke="${color}" stroke-width="${width}" fill="none"/>`;
+  return postPaths(posts, `stroke="${color}" stroke-width="${width}"`);
+}
+
+/** Stolparna ("M…L…") i grupper om 24, så att de utanför bild kan hoppas över. */
+function postPaths(posts, attrs) {
+  let out = '';
+  for (let i = 0; i < posts.length; i += 24)
+    out += `<path d="${posts.slice(i, i + 24).join('')}" ${attrs} fill="none"/>`;
+  return out;
 }
 
 /** Stolpar i motorvägens mittremsa (var 80:e px). */
 function medianPosts(g, from, to) {
-  let d = '';
+  const posts = [];
   let next = g[from].s;
   for (let i = from; i <= to; i++) {
     const q = g[i];
     if (q.s >= next) {
-      d += 'M' + offsetPoint(q, -6) + 'L' + offsetPoint(q, 6);
+      posts.push('M' + offsetPoint(q, -6) + 'L' + offsetPoint(q, 6));
       next = q.s + 80;
     }
   }
-  return `<path d="${d}" stroke="#2b6fd6" stroke-width="4" fill="none"/>`;
+  return postPaths(posts, 'stroke="#2b6fd6" stroke-width="4"');
 }
 
 /** Enkel streckad/heldragen linje längs en bana. */
@@ -245,8 +287,10 @@ function centerLineSpan(key) {
   return [s0, s1];
 }
 
+const LINE = 'stroke="#ecece5" stroke-width="4"';
+
 /** Mittlinjer: streckad, heldragen i kurvor; landsväg får även streckade kantlinjer. */
-function centerLines(key, g, type, L) {
+function centerLines(key, g, type) {
   if (type !== 'two' && type !== 'country') return '';
   const lut = routes[key];
   const dash = type === 'two' ? '28 26' : '50 36';
@@ -254,12 +298,12 @@ function centerLines(key, g, type, L) {
   const solidSpans = (key === 'B' ? [[150, routes.B.length - 150]] : curveSpans(lut))
     .map(([s0, s1]) => [Math.max(s0, cut[0]), Math.min(s1, cut[1])])
     .filter(([s0, s1]) => s1 > s0);
-  const dashedD = cut[0] > 0 || cut[1] < L ? subPath(lut, cut[0], cut[1]) : PATHS[key];
-  let out = `<path d="${dashedD}" fill="none" stroke="#ecece5" stroke-width="4" stroke-dasharray="${dash}"/>`;
+  let out = chunkedLine(pathPoints(lut, cut[0], cut[1]), LINE, dash);
   for (const [s0, s1] of solidSpans) {
-    const d = subPath(lut, s0, s1);
+    const points = pathPoints(lut, s0, s1);
     // täck streckningen med asfalt och rita en heldragen linje ovanpå
-    out += `${strokePath(d, COLOR.asphalt, 8, '', false)}<path d="${d}" fill="none" stroke="#ecece5" stroke-width="4"/>`;
+    out +=
+      chunkedLine(points, `stroke="${COLOR.asphalt}" stroke-width="8"`) + chunkedLine(points, LINE);
   }
   if (type === 'country') {
     out += [-1, 1]
@@ -323,7 +367,7 @@ function roadLayer(key, layer) {
         COLOR.asphalt,
       );
     case 6:
-      return centerLines(key, g, type, L);
+      return centerLines(key, g, type);
     default:
       return '';
   }
