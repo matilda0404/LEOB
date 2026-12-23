@@ -223,7 +223,7 @@
   font-family: var(--font-display);
   font-weight: 600;
   font-style: italic;
-  font-size: calc(42px / var(--z, 0.8));
+  font-size: calc(33px / var(--z, 0.8));
   line-height: 1.15;
   color: var(--color-heading);
 }
@@ -238,9 +238,12 @@
 .hemstycke {
   display: block;
   margin-top: 0.8em;
+  text-wrap: balance; /* jämna rader, med luft till vägräcket på små mobiler */
 }
 
+/* egen rad i samma stycke som raden ovanför */
 .hemscroll {
+  margin-top: 0;
   white-space: nowrap;
 }
 

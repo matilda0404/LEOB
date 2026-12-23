@@ -29,7 +29,7 @@
 /* ---------- Laptop 900–1199: innehållsbredd 850 px ---------- */
 @media (min-width: 900px) and (max-width: 1199.98px) {
   .slogan {
-    font-size: calc(34px / var(--z, 0.8));
+    font-size: calc(29px / var(--z, 0.8));
   }
 
   header.top {
