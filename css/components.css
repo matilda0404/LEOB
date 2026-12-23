@@ -218,10 +218,12 @@
 }
 
 .slogan {
+  display: block;
+  margin-bottom: 0.35em;
   font-family: var(--font-display);
   font-weight: 600;
   font-style: italic;
-  font-size: var(--fs-text);
+  font-size: calc(24px / var(--z, 0.8));
   line-height: 1.15;
   color: var(--color-heading);
 }

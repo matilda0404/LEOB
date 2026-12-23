@@ -45,8 +45,19 @@
   }
 }
 
+/* ---------- Under desktop: slogan på två rader ---------- */
+@media (max-width: 1199.98px) {
+  br.mbr {
+    display: inline;
+  }
+}
+
 /* ---------- Mobil och platta < 900 ---------- */
 @media (max-width: 899.98px) {
+  .slogan {
+    font-size: calc(20px / var(--z, 0.8));
+  }
+
   /* Mindre typskala: det som är 18 på desktop blir 14 */
   :root {
     --fs-heading: calc(18px / var(--z, 0.8));
@@ -278,21 +289,12 @@
     min-height: calc(44px / var(--z, 0.8));
   }
 
-  /* Hemtexten radbryts smalare */
-  br.mbr {
-    display: inline;
-  }
-
-  /* slogan på två rader: eget block så att dess tätare radavstånd gäller (inline ärver styckets) */
+  /* slogan: följer skärmbredden så att det alltid är luft kvar till vägräcket */
   .slogan {
-    display: block;
-    margin-bottom: 0.35em;
+    font-size: calc(clamp(14px, 5vw - 2px, 18px) / var(--z, 0.8));
   }
 
-  .slogan + br {
-    display: none;
-  }
-
+  /* Hemtexten radbryts smalare */
   .hemtxt {
     display: inline-block;
     max-width: 10.5em;
