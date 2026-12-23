@@ -42,6 +42,7 @@
   /* Lager för fasta element ovanpå världen */
   --layer-minimap: 40;
   --layer-header: 60;
+  --layer-scrollbar: 62;
   --layer-toast: 65;
   --layer-fade: 70;
   --layer-modal: 80;

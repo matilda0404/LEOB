@@ -165,3 +165,58 @@ body:not(.ready) #view {
   pointer-events: none;
   transition: opacity 0.25s;
 }
+
+/* ---------- Scrollbar ---------- */
+
+/*
+ * Webbläsarens egen scrollbar i ett smalt element (js/scrollbar.js). Den formges så att den
+ * alltid syns, även på Mac där scrollbars annars göms. Pekskärmar har ingen fast scrollbar.
+ */
+#scrollbar {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.ready #scrollbar {
+    display: block;
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: 14px;
+    overflow: hidden scroll;
+    overscroll-behavior: contain;
+    outline: none;
+    z-index: var(--layer-scrollbar);
+  }
+
+  /* utan bredd räknas innehållet inte som scrollbart */
+  #scrollbar > div {
+    width: 1px;
+  }
+
+  #scrollbar::-webkit-scrollbar {
+    width: 14px;
+  }
+
+  #scrollbar::-webkit-scrollbar-track {
+    background: #0b1717;
+  }
+
+  #scrollbar::-webkit-scrollbar-thumb {
+    background: #6d7b80;
+    background-clip: padding-box;
+    border: 3px solid transparent;
+    border-radius: 7px;
+  }
+
+  #scrollbar::-webkit-scrollbar-thumb:hover,
+  #scrollbar::-webkit-scrollbar-thumb:active {
+    background-color: #96adc5;
+  }
+
+  /* Firefox */
+  @supports not selector(::-webkit-scrollbar) {
+    #scrollbar {
+      scrollbar-color: #6d7b80 #0b1717;
+    }
+  }
+}

@@ -986,7 +986,7 @@ form.kform textarea {
 /* ---------- Minikarta ---------- */
 #minimap {
   position: fixed;
-  right: 18px;
+  right: 32px; /* 18 px luft till scrollbaren (14 px) */
   bottom: 18px;
   z-index: var(--layer-minimap);
   width: 112px;

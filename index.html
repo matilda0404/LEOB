@@ -83,7 +83,7 @@
           "./js/driving.js": "./js/driving.js?v=98552428e8",
           "./js/geometry.js": "./js/geometry.js?v=c447a0fabc",
           "./js/layout.js": "./js/layout.js?v=cf45368d8d",
-          "./js/main.js": "./js/main.js?v=4a734f7c26",
+          "./js/main.js": "./js/main.js?v=8cbd2cc54c",
           "./js/map.js": "./js/map.js?v=20dad15143",
           "./js/menu.js": "./js/menu.js?v=f12f75e3bb",
           "./js/pages.js": "./js/pages.js?v=e1e916e50d",
@@ -92,6 +92,7 @@
           "./js/roads.js": "./js/roads.js?v=75da7e5d79",
           "./js/routes.js": "./js/routes.js?v=97ce84155f",
           "./js/scene.js": "./js/scene.js?v=e85400b0ae",
+          "./js/scrollbar.js": "./js/scrollbar.js?v=82f242240a",
           "./js/signs.js": "./js/signs.js?v=2ca08dbd0e",
           "./js/state.js": "./js/state.js?v=7f6afa698d",
           "./js/stops.js": "./js/stops.js?v=94145f9339",
@@ -103,7 +104,7 @@
     </script>
     <!-- Alla JS-moduler hämtas parallellt direkt i stället för nivå för nivå via import.
          Håll listan i synk med js/ (main.js och allt den importerar). -->
-    <link rel="modulepreload" href="js/main.js?v=4a734f7c26" />
+    <link rel="modulepreload" href="js/main.js?v=8cbd2cc54c" />
     <link rel="modulepreload" href="js/config.js?v=9d3629fb31" />
     <link rel="modulepreload" href="js/util.js?v=9f641d9335" />
     <link rel="modulepreload" href="js/state.js?v=7f6afa698d" />
@@ -120,15 +121,16 @@
     <link rel="modulepreload" href="js/parking.js?v=a47a3b2a48" />
     <link rel="modulepreload" href="js/map.js?v=20dad15143" />
     <link rel="modulepreload" href="js/menu.js?v=f12f75e3bb" />
+    <link rel="modulepreload" href="js/scrollbar.js?v=82f242240a" />
     <link rel="modulepreload" href="js/geometry.js?v=c447a0fabc" />
     <link rel="modulepreload" href="js/colors.js?v=407b07973d" />
     <link rel="modulepreload" href="js/roads.js?v=75da7e5d79" />
     <link rel="modulepreload" href="js/pages.js?v=e1e916e50d" />
     <link rel="modulepreload" href="js/vehicles.js?v=034dc2e724" />
-    <link rel="stylesheet" href="css/tokens.css?v=fc0b828b0e" />
+    <link rel="stylesheet" href="css/tokens.css?v=71b16488a3" />
     <link rel="stylesheet" href="css/base.css?v=0fa916b68a" />
-    <link rel="stylesheet" href="css/layout.css?v=f86378ca02" />
-    <link rel="stylesheet" href="css/components.css?v=b12e35f49f" />
+    <link rel="stylesheet" href="css/layout.css?v=b1a0e91253" />
+    <link rel="stylesheet" href="css/components.css?v=a2cf9c10e7" />
     <link rel="stylesheet" href="css/responsive.css?v=349fea7b8b" />
     <!-- utan JS visas kartan direkt (annars döljs den tills JS placerat allt, se layout.css) -->
     <noscript>
@@ -638,6 +640,9 @@
       </div>
     </main>
 
+    <!-- Scrollbar som följer bilen (js/scrollbar.js); tangentbord och skärmläsare använder menyn -->
+    <div id="scrollbar" aria-hidden="true" tabindex="-1"><div></div></div>
+
     <button id="minimap" type="button" aria-haspopup="dialog" aria-controls="mapModal">
       <img id="mmImg" alt="" />
       <span id="mmCar"></span>
@@ -672,6 +677,6 @@
     <!-- Meddelar skärmläsare vilket stopp bilen kommit fram till (fylls av JS) -->
     <p id="stopStatus" class="sr" role="status"></p>
 
-    <script type="module" src="js/main.js?v=4a734f7c26"></script>
+    <script type="module" src="js/main.js?v=8cbd2cc54c"></script>
   </body>
 </html>

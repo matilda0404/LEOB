@@ -42,6 +42,12 @@ import { placeVehicle, renderCar, stepHeading } from './car.js';
 import { applyCam, camTarget, nodeNow, viewport, updateWorldSharpness } from './camera.js';
 import { onStop, focusStopHeading, setCurrentPage } from './stops.js';
 import { PAGES, pageUrl, pageFromLocation } from './pages.js';
+import {
+  cancelScrollbarGoal,
+  followScrollbar,
+  initScrollbar,
+  updateScrollbar,
+} from './scrollbar.js';
 import { drive, choose, goStop, contact, jumpCameraToCar } from './driving.js';
 import { renderParking, hitchTrailer } from './parking.js';
 import { initMap, makeMap, updateMini, isMapOpen } from './map.js';
@@ -87,6 +93,7 @@ alignHomeText(); // vid storleksändring körs den i redrawAll (efter att vägar
 /* ================= Karta ================= */
 
 initMap();
+initScrollbar();
 
 /* ================= Inmatning ================= */
 
@@ -96,6 +103,7 @@ const busy = () => isMapOpen() || state.mode !== 'scroll' || state.parkAnim;
 /** Scroll, svep eller piltangent: flytta målpunkten (kameran följer bilen igen). */
 function scrollBy(delta) {
   state.signFocus = null;
+  cancelScrollbarGoal();
   state.targetS += delta;
 }
 
@@ -355,6 +363,7 @@ function loop(t) {
     focusStopHeading(state.pendingFocus);
     state.pendingFocus = null;
   }
+  if (!busy()) followScrollbar();
   if (state.mode === 'scroll') updateScroll(dt);
 
   const p = placeVehicle(dt);
@@ -385,6 +394,7 @@ function loop(t) {
 
   updateLabels(p);
   updateMini(p);
+  updateScrollbar(routeEnd());
   requestAnimationFrame(loop);
 }
 
