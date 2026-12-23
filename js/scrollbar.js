@@ -1,25 +1,45 @@
 /*
  * Scrollbar i fönstrets högerkant. Sidan själv scrollar aldrig (scrollen kör bilen), så
- * webbläsaren visar ingen egen. #scrollbar är därför ett smalt element med webbläsarens
- * riktiga scrollbar: läget följer bilen längs sidans väg, och drar man i den kör bilen dit.
+ * webbläsaren visar ingen egen. #scrollbar är spåret och dess barn handtaget: läget följer
+ * bilen längs sidans väg, och drar man i det kör bilen dit. Egenritad eftersom Firefox inte
+ * låter sidan styra bredden på webbläsarens egen.
  */
 import { baseZoom, viewHeight } from './config.js';
-import { byId } from './util.js';
+import { byId, clamp } from './util.js';
 import { routes } from './routes.js';
 import { state } from './state.js';
 
 const bar = byId('scrollbar');
-const fill = bar.firstElementChild;
+const thumb = bar.firstElementChild;
+const MIN_THUMB = 48; // handtagets minsta höjd (px)
 
 /** Vägarna med egen scrollsträcka. Hem är toppen av B (ringens slut räknas som 0). */
 const BAR_ROUTES = ['B', 'T', 'F', 'K'];
 
 let route = null; // vägen scrollbaren visar
-let scale = 1; // scroll-px per väg-px
+let roadLength = 1; // vägens körbara längd
+let travel = 0; // hur långt handtaget kan flyttas (px)
 let rangeKey = '';
-let shownTop = 0; // läget som senast sattes härifrån
+let thumbTop = -1;
+let thumbHeight = 0;
 let goal = null; // {route, s} dit användaren dragit; bilen kör ikapp
 let dragging = false;
+let grab = 0; // var i handtaget man tog tag (px från dess överkant)
+
+function setThumb(top) {
+  if (top === thumbTop) return;
+  thumbTop = top;
+  thumb.style.transform = `translateY(${top}px)`;
+}
+
+/** Flyttar handtaget till pekaren och skickar bilen dit. */
+function dragTo(y) {
+  if (!route || travel <= 0) return;
+  const top = clamp(y - grab, 0, travel);
+  setThumb(top);
+  state.signFocus = null;
+  goal = { route, s: (top / travel) * roadLength };
+}
 
 /** Användaren styr på annat sätt: sluta köra mot det dragna läget. */
 export function cancelScrollbarGoal() {
@@ -27,31 +47,29 @@ export function cancelScrollbarGoal() {
 }
 
 export function initScrollbar() {
-  bar.addEventListener(
-    'scroll',
-    () => {
-      const top = bar.scrollTop;
-      // bara användarens egna drag, inte lägen som sattes i updateScrollbar
-      if (!route || Math.abs(top - shownTop) < 1.5) return;
-      shownTop = top;
-      state.signFocus = null;
-      goal = { route, s: top / scale };
-    },
-    { passive: true },
-  );
-  bar.addEventListener('pointerdown', () => {
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault(); // ingen textmarkering medan man drar
+    bar.setPointerCapture(e.pointerId);
     dragging = true;
+    bar.classList.add('dragging');
+    // klick i spåret: handtagets mitt hamnar vid pekaren
+    const onThumb = e.clientY >= thumbTop && e.clientY <= thumbTop + thumbHeight;
+    grab = onThumb ? e.clientY - thumbTop : thumbHeight / 2;
+    if (!onThumb) dragTo(e.clientY);
   });
-  for (const type of ['pointerup', 'pointercancel', 'blur']) {
-    addEventListener(type, () => {
-      dragging = false;
-    });
-  }
+  bar.addEventListener('pointermove', (e) => {
+    if (dragging) dragTo(e.clientY);
+  });
+  bar.addEventListener('lostpointercapture', () => {
+    dragging = false;
+    bar.classList.remove('dragging');
+  });
   // menyval, skyltar, karta m.m. går före ett tidigare drag
   document.addEventListener(
     'click',
     (e) => {
-      if (e.target !== bar) goal = null;
+      if (!bar.contains(e.target)) goal = null;
     },
     true,
   );
@@ -84,18 +102,18 @@ export function updateScrollbar(length) {
   const current = state.poseRoute === 'ring' ? 'B' : state.poseRoute;
   if (!BAR_ROUTES.includes(current)) return; // båge genom en rondell eller parkering
   const L = state.route === current ? length : routes[current].length;
-  const key = `${current} ${Math.round(L)} ${viewHeight()} ${baseZoom()}`;
+  const vh = viewHeight();
+  const key = `${current} ${Math.round(L)} ${vh} ${baseZoom()}`;
   if (key !== rangeKey) {
-    // tummen blir lika stor som på en vanlig sida med samma höjd som vägen
+    // handtaget blir lika stort som på en vanlig sida med samma höjd som vägen
     rangeKey = key;
     route = current;
-    scale = baseZoom();
-    fill.style.height = viewHeight() + Math.round(L * scale) + 'px';
+    roadLength = L;
+    thumbHeight = Math.round(Math.max(MIN_THUMB, (vh * vh) / (vh + L * baseZoom())));
+    travel = vh - thumbHeight;
+    thumb.style.height = thumbHeight + 'px';
   }
   if (goal || dragging) return;
   const s = state.poseRoute === 'ring' ? 0 : state.poseS;
-  const top = Math.round(s * scale);
-  if (top === shownTop) return;
-  shownTop = top;
-  bar.scrollTop = top;
+  setThumb(Math.round(clamp(s / L, 0, 1) * travel));
 }
