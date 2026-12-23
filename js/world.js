@@ -387,13 +387,13 @@ function lampsSvg(blocks, roadPts) {
    * Ljuskäglan är en förrenderad, suddig bild (kägla med gradient + Gauss-oskärpa 36).
    * Ett SVG-filter per lampa var mycket dyrt att rastrera vid varje zoomnivå.
    *   lampkagla-hal.png  – svart kägla som "hål" i nattmasken
-   *   lampkagla-ljus.png – svagt gult sken ovanpå
+   *   lampkagla-varm.png – svagt varmt sken ovanpå
    */
   const cone = (l, image) =>
     `<g transform="translate(${f2(l.hx)},${f2(l.hy)}) rotate(${f2(l.rot)}) scale(1.4)"><image href="img/${image}.png" x="-110" y="-235" width="490" height="470"/></g>`;
 
   return `<defs><mask id="nightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${WORLD_W}" height="${WORLD_H}"><rect width="${WORLD_W}" height="${WORLD_H}" fill="#fff"/>${lamps.map((l) => cone(l, 'lampkagla-hal')).join('')}</mask></defs>
-    <rect width="${WORLD_W}" height="${WORLD_H}" fill="${COLOR.bg}" opacity=".38" mask="url(#nightMask)" pointer-events="none"/>
-    ${lamps.map((l) => cone(l, 'lampkagla-ljus')).join('')}
-    ${lamps.map((l) => `<path d="M${f2(l.x)},${f2(l.y)}L${f2(l.hx)},${f2(l.hy)}" stroke="#2b3236" stroke-width="5" stroke-linecap="round"/><circle cx="${f2(l.x)}" cy="${f2(l.y)}" r="7" fill="#3b444a"/><circle cx="${f2(l.hx)}" cy="${f2(l.hy)}" r="5.5" fill="#d9d2b8"/>`).join('')}`;
+    <rect width="${WORLD_W}" height="${WORLD_H}" fill="${COLOR.bg}" opacity=".47" mask="url(#nightMask)" pointer-events="none"/>
+    ${lamps.map((l) => cone(l, 'lampkagla-varm')).join('')}
+    ${lamps.map((l) => `<path d="M${f2(l.x)},${f2(l.y)}L${f2(l.hx)},${f2(l.hy)}" stroke="#2b3236" stroke-width="5" stroke-linecap="round"/><circle cx="${f2(l.x)}" cy="${f2(l.y)}" r="7" fill="#3b444a"/><circle cx="${f2(l.hx)}" cy="${f2(l.hy)}" r="5.5" fill="#f0cd92"/>`).join('')}`;
 }
