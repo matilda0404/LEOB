@@ -223,7 +223,7 @@
   font-family: var(--font-display);
   font-weight: 600;
   font-style: italic;
-  font-size: calc(24px / var(--z, 0.8));
+  font-size: calc(42px / var(--z, 0.8));
   line-height: 1.15;
   color: var(--color-heading);
 }
@@ -238,6 +238,20 @@
 .hemstycke {
   display: block;
   margin-top: 0.8em;
+  white-space: nowrap;
+}
+
+/* Pilen nedåt till höger om "Scrolla för att utforska" */
+.hempil {
+  width: 1.15em;
+  height: 1.15em;
+  margin-left: 0.35em;
+  vertical-align: -0.22em;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* ---------- Om ---------- */
@@ -611,6 +625,12 @@ form.kform textarea {
     column-gap: calc(16px / var(--z, 0.8));
     align-items: center;
     padding: calc(8px / var(--z, 0.8)) calc(12px / var(--z, 0.8));
+  }
+
+  /* det breda kortet når annars in i Hem-vyns högerkant (opacity: läsbart för skärmläsare) */
+  #c-kontakt:not(.lit) {
+    opacity: 0;
+    pointer-events: none;
   }
 
   #c-kontakt .kintro p {
