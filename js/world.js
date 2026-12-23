@@ -156,7 +156,7 @@ function officeSvg(office) {
 function roundaboutIslands() {
   let out = '';
   for (const c of Object.values(ROUNDABOUTS)) {
-    out += `<circle cx="${c.x}" cy="${c.y}" r="${RING_R - ROAD_W / 2 - 8}" fill="#2b4530" stroke="#e6e6df" stroke-width="5"/>
+    out += `<circle cx="${c.x}" cy="${c.y}" r="${RING_R - ROAD_W / 2 - 8}" fill="#2b4530" stroke="#7a7e80" stroke-width="5"/>
       <circle cx="${c.x}" cy="${c.y}" r="${RING_R - ROAD_W / 2 - 26}" fill="none" stroke="#3a5c3e" stroke-width="10" stroke-dasharray="2 14"/>
       <circle cx="${c.x + 6}" cy="${c.y + 8}" r="34" fill="#000" opacity=".25"/><circle cx="${c.x}" cy="${c.y}" r="34" fill="#2f5a3b"/><circle cx="${c.x - 10}" cy="${c.y - 10}" r="16" fill="#4c7c52" opacity=".7"/>`;
   }

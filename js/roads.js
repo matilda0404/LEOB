@@ -48,7 +48,7 @@ export const ROAD_LAYERS = [
   { color: '#27302b', width: ROAD_W + 28, dash: '', shoulder: true }, // 1 vägren
   { color: '#c9d0d3', width: ROAD_W + 38, dash: '4 38', posts: true }, // 2 räckesstolpar (bara rondeller)
   { color: COLOR.asphalt, width: ROAD_W + 8, dash: '' }, // 3 asfaltkant
-  { color: '#e6e6df', width: ROAD_W, dash: '' }, // 4 vit kantlinje
+  { color: '#7a7e80', width: ROAD_W, dash: '' }, // 4 kantlinje (nedtonad)
   { color: COLOR.asphalt, width: ROAD_W - 8, dash: '' }, // 5 asfalt
   { color: '#ecece5', width: 4, dash: '28 26', centerLine: true }, // 6 mittlinje (bara vägar)
 ];
@@ -313,7 +313,7 @@ function roadLayer(key, layer) {
         type === 'single' ? '#5a5648' : COLOR.asphalt,
       );
     case 4:
-      return type === 'two' || type === 'motorway' ? roadPolygon(g, 0, '#e6e6df') : '';
+      return type === 'two' || type === 'motorway' ? roadPolygon(g, 0, '#7a7e80') : '';
     case 5:
       return roadPolygon(
         g,
