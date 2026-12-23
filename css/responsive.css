@@ -320,3 +320,10 @@
     right: max(16px, calc((100vw - 1100px) / 2));
   }
 }
+
+/* Liggande mobil: minikartan i skärmens högerkant så att den inte täcker korten */
+@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+  #minimap {
+    right: 16px;
+  }
+}

@@ -17,6 +17,7 @@ import {
   isCompact,
   isDesktop,
   isLaptop,
+  isLow,
   isMobile,
   officeWindows,
   screenToWorldX,
@@ -256,6 +257,8 @@ const CONTACT_GAP = 30;
 const OFFICE_H = 250; // byggnadens höjd (proportionerna behålls)
 const DESKTOP_OFFICE_Y = 1000; // byggnadens överkant på laptop/desktop (gården slutar ovanför vägen)
 const TABLET_CONTACT_BOTTOM = 1305; // kontaktkortets nederkant på platta, strax ovanför vägräcket
+/** Liggande mobil: kontaktkortets plats i världen (slutar CONTACT_GAP före kontoret). */
+const LOW_KONTAKT = { x: 3030, w: 1050, mobileBottom: 1350 };
 const LAPTOP_KONTAKT_LOCK = 4100; // kamerans x vid Kontakt på laptop (camera.js)
 
 /** Sätter linjerna till personkorten (ritas i världens SVG, se world.js). */
@@ -282,9 +285,21 @@ export function layoutPeople() {
   if (isCompact()) {
     state.peopleTop = null;
     setPeopleLines('');
+    // liggande mobil: brett kort i två spalter till vänster om kontoret, strax ovanför vägen
+    if (isLow() && contact) {
+      placeCard('c-kontakt', { x: LOW_KONTAKT.x, w: LOW_KONTAKT.w });
+      const bottom = isMobile() ? LOW_KONTAKT.mobileBottom : TABLET_CONTACT_BOTTOM;
+      const top = Math.round(bottom - contact.offsetHeight);
+      placeCard('c-kontakt', { y: top });
+      CARDS['c-kontakt'][3] = contact.offsetHeight;
+      if (!isMobile()) {
+        officeY = top;
+        yardY = top + OFFICE_H;
+      }
+    }
     // platta: kontaktkortet i innehållets vänsterkant med nederkanten ovanför vägen;
     // byggnaden flyttas upp så att dess överkant linjerar med kortets överkant
-    if (!isMobile() && contact && contact.offsetHeight) {
+    else if (!isMobile() && contact && contact.offsetHeight) {
       const x = Math.round(screenToWorldX(4016, contentLeft(), baseZoom()));
       const top = Math.round(TABLET_CONTACT_BOTTOM - contact.offsetHeight);
       placeCard('c-kontakt', { x, y: top });
@@ -365,12 +380,20 @@ export function alignHomeText() {
 export const mobileKontaktLock = () =>
   OFFICE.x + (innerWidth / 2 - (contentLeft() ?? 16)) / baseZoom();
 
+/** Liggande mobil: kamerans x vid Kontakt. Kortet börjar vid logotypen, eller så långt åt
+    vänster som krävs för att det ska sluta före minikartan (92 px från högerkanten). */
+export function lowKontaktLock() {
+  const z = baseZoom();
+  const left = Math.min(contentLeft() ?? 16, innerWidth - 92 - LOW_KONTAKT.w * z);
+  return LOW_KONTAKT.x + (innerWidth / 2 - left) / z;
+}
+
 /** Mobil: kontaktkortet står i full bredd ovanpå kontoret, linjerat med det i vänsterkant. */
 const KONTAKT_LIFT = 40; // mellan kortets nederkant och byggnadens tak
 
 function alignKontakt() {
   const el = byId('c-kontakt');
-  if (!el || !el.offsetHeight) return;
+  if (!el || !el.offsetHeight || isLow()) return;
   placeCard('c-kontakt', { y: Math.round(officeY() - KONTAKT_LIFT - el.offsetHeight) });
 }
 
@@ -400,7 +423,7 @@ export function alignMobile() {
 
   // kontaktkortet i innehållets fulla bredd
   const contentW = (contentRight() ?? innerWidth - 16) - left;
-  placeCard('c-kontakt', { x: OFFICE.x, w: Math.round(contentW / z) });
+  if (!isLow()) placeCard('c-kontakt', { x: OFFICE.x, w: Math.round(contentW / z) });
 
   // vänsterpilarna (Fordon) linjerar mot samma kant
   [

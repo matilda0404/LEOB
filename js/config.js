@@ -32,7 +32,12 @@ export const viewHeight = () => viewSize.h;
 const MQ_MOBILE = matchMedia('(max-width: 699.98px)');
 const MQ_COMPACT = matchMedia('(max-width: 899.98px)');
 const MQ_DESKTOP = matchMedia('(min-width: 1200px)');
+/* Liggande mobil: för låg för kontaktkortet ovanpå kontoret (samma mediafråga i components.css) */
+const MQ_LOW = matchMedia(
+  '(max-width: 899.98px) and (max-height: 500px) and (orientation: landscape)',
+);
 export const isMobile = () => MQ_MOBILE.matches;
+export const isLow = () => MQ_LOW.matches;
 /** Mobil eller platta (< 900 px). */
 export const isCompact = () => MQ_COMPACT.matches;
 export const isLaptop = () => !MQ_COMPACT.matches && !MQ_DESKTOP.matches;
@@ -41,10 +46,10 @@ export const isDesktop = () => MQ_DESKTOP.matches;
 /** Mobil (<700 px) vid sidladdning. */
 export const IS_MOBILE = isMobile();
 
-/** Brytpunktens namn (mobil, platta, laptop, desktop). */
+/** Brytpunktens namn (mobil, platta, laptop, desktop; -low = liggande mobil). */
 export const breakpoint = () => {
-  if (isMobile()) return 'mobile';
-  if (isCompact()) return 'tablet';
+  if (isMobile()) return isLow() ? 'mobile-low' : 'mobile';
+  if (isCompact()) return isLow() ? 'tablet-low' : 'tablet';
   return isDesktop() ? 'desktop' : 'laptop';
 };
 
@@ -72,7 +77,13 @@ export const homeCamX = () =>
  * framför byggnaden och gårdens nederkant.
  */
 // mobil: byggnaden längre åt vänster (linjerar med kontaktkortet) och vägen går rakt under den
-export const OFFICE = { x: IS_MOBILE ? 3800 : 4110, w: 740, roadX: 4440, yardBottom: 1630 };
+// (liggande mobil: kortet står till vänster om byggnaden, som på större skärmar)
+export const OFFICE = {
+  x: IS_MOBILE && !isLow() ? 3800 : 4110,
+  w: 740,
+  roadX: 4440,
+  yardBottom: 1630,
+};
 
 /** Kontorets bottenvåning: sju fönster (tre tända) till vänster om garaget. */
 export const OFFICE_LIT_WINDOWS = [1, 3, 5];

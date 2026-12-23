@@ -16,6 +16,7 @@ import {
   homeCamX,
   isCompact,
   isDesktop,
+  isLow,
   isMobile,
   viewHeight,
   viewWidth,
@@ -23,7 +24,7 @@ import {
 import { byId, clamp, toRad } from './util.js';
 import { routes } from './routes.js';
 import { CHOICES } from './signs.js';
-import { CARDS, desktopLock, mobileHome, mobileKontaktLock } from './layout.js';
+import { CARDS, desktopLock, lowKontaktLock, mobileHome, mobileKontaktLock } from './layout.js';
 import { LOT } from './parkingLot.js';
 import { SCENE } from './scene.js';
 import { state, officeY } from './state.js';
@@ -84,6 +85,7 @@ function focusRects() {
     case 'parkering':
       return [LOT];
     case 'kontakt':
+      if (isLow()) return [card('c-kontakt')];
       if (isMobile()) {
         // kameran räknas från kortets grundläge och flyttas sedan upp lika mycket (camTarget)
         // kortet, byggnaden och vägen under; kortets överkant hålls under minikartan
@@ -125,7 +127,7 @@ function lockPositions() {
       home,
       fordon: 1700,
       tjanster: isMobile() ? MOBILE_TJANSTER_X : 4200,
-      kontakt: isMobile() ? mobileKontaktLock() : 4016,
+      kontakt: isLow() ? lowKontaktLock() : isMobile() ? mobileKontaktLock() : 4016,
     };
   }
   if (!isDesktop()) return { home, fordon: 1553, tjanster: 4016, kontakt: 4100 };

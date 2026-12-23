@@ -2,7 +2,7 @@
  * Vägnätet: rondeller, vägarnas banor, bågar genom rondellerna, viktiga
  * punkter längs vägarna och stoppen (sidorna) som bilen passerar.
  */
-import { IS_MOBILE, MOBILE_HOME_X, Y, FORDON_CUT_Y, ROAD_W } from './config.js';
+import { IS_MOBILE, isLow, MOBILE_HOME_X, Y, FORDON_CUT_Y, ROAD_W } from './config.js';
 import { f2, toDeg, toRad, unitVec } from './util.js';
 import { buildLut, firstS, nearestS, posAt } from './geometry.js';
 
@@ -184,7 +184,7 @@ export const MARKS = {
     ? firstS(routes.F, (p) => p.y >= Y(FORDON_CUT_Y) + 330)
     : firstS(routes.F, (p) => p.y >= Y(4350)),
   parkering: firstS(routes.F, (p) => p.y >= Y(5200)),
-  kontakt: firstS(routes.K, (p) => p.x >= (IS_MOBILE ? 3880 : 3620)), // mobil: bilen i bild vid kortet
+  kontakt: firstS(routes.K, (p) => p.x >= (IS_MOBILE && !isLow() ? 3880 : 3620)), // mobil: bilen i bild vid kortet
   kontor: firstS(routes.K, (p) => p.x >= 4130), // här zoomar kameran in på kontoret
 };
 
