@@ -2,7 +2,7 @@
  * Olycksscenen vid Tjänster-vägen: ett trasigt räcke som vägarbetaren lagar.
  * Själva grafiken finns i index.html (#rscene); här styrs animationen med klasser.
  */
-import { IS_MOBILE, reduceMotion, VEHICLE_SCALE, Y, isCompact, isMobile } from './config.js';
+import { IS_MOBILE, reduceMotion, ROAD_W, Y, isCompact, isMobile } from './config.js';
 import { $, byId, toDeg } from './util.js';
 import { VEHICLES } from './vehicles.js';
 
@@ -49,9 +49,9 @@ export function initScene() {
     top: SCENE.y - 150 + 'px',
   });
   if (IS_MOBILE) {
-    // mobil: scenen skalas som vägen
+    // mobil: scenen skalas så att dess räcke (61,5 px från mitten) hamnar på vägens räcke (16 px utanför kanten)
     Object.assign(scene.style, {
-      transform: 'scale(' + VEHICLE_SCALE + ')',
+      transform: 'scale(' + (ROAD_W / 2 + 16) / 61.5 + ')',
       transformOrigin: '50% 50%',
     });
   }

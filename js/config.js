@@ -108,7 +108,7 @@ export const WORLD_W = 5600;
 export const WORLD_H = 6700 + STRETCH_Y + FORDON_STRETCH_Y;
 
 /** Vägbredd – smalare på mobil; fordonen skalas i samma proportion. */
-export const ROAD_W = IS_MOBILE ? 70 : 92;
+export const ROAD_W = IS_MOBILE ? 56 : 92;
 export const VEHICLE_SCALE = ROAD_W / 92;
 
 /*
