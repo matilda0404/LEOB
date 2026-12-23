@@ -41,9 +41,9 @@ export function stepHeading(dt = 1) {
  * Bilens pose vid sträckan s: bilen kör i högra körfältet (en kvarts vägbredd
  * från mitten). När den vänds (heading → 1) byter den körfält och roterar 180°.
  */
-function pose(routeKey, s) {
+export function pose(routeKey, s, heading = state.heading) {
   const p = posAt(routes[routeKey], s);
-  const e = smoothstep(state.heading);
+  const e = smoothstep(heading);
   const a = toRad(p.ang);
   const laneOffset = (ROAD_W / 4) * (1 - 2 * e);
   return {

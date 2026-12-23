@@ -23,7 +23,8 @@ import {
   viewWidth,
 } from './config.js';
 import { byId, clamp, toRad } from './util.js';
-import { routes } from './routes.js';
+import { routes, stopAt } from './routes.js';
+import { pose } from './car.js';
 import { CHOICES } from './signs.js';
 import { CARDS, desktopLock, lowKontaktLock, mobileHome, mobileKontaktLock } from './layout.js';
 import { LOT } from './parkingLot.js';
@@ -218,8 +219,51 @@ function compactTarget(v, bz, p, rects) {
   return [cx, cy, bz];
 }
 
-/** Kamerans mål [x, y, zoom] för bilens pose p. */
+/**
+ * Kamerans mål [x, y, zoom] för bilens pose p. Sista biten av en körning följer kameran
+ * bilen, så att vyn står rätt när bilen stannar (ingen glidning i efterhand).
+ */
 export function camTarget(p) {
+  const base = baseTarget(p);
+  const w = arrivalWeight();
+  if (!w) return base;
+  const end = arrivalTarget();
+  const tx = end.cam[0] + (p.x - end.p.x);
+  const ty = end.cam[1] + (p.y - end.p.y);
+  return [base[0] + (tx - base[0]) * w, base[1] + (ty - base[1]) * w, base[2]];
+}
+
+/**
+ * Hur mycket kameran följer bilen mot slutvyn (0–1): 0 tidigt i körningen, tonas in under
+ * näst sista segmentet (rondellbågen) och är 1 på sista vägen. Gäller inte parkeringen.
+ */
+export function arrivalWeight() {
+  const info = state.driveInfo;
+  if (!info || state.mode !== 'drive' || state.parkAnim) return 0;
+  const last = info.segs.length - 1;
+  if (info.i < last - 1) return 0;
+  return last > 0 && info.i === last ? 1 : info.f;
+}
+
+/** Kamerans mål när bilen står vid körningens slut, och bilens läge där. */
+function arrivalTarget() {
+  const info = state.driveInfo;
+  const key = `${viewWidth()}x${viewHeight()} ${JSON.stringify(CARDS)}`;
+  if (info.cache?.key === key) return info.cache;
+  const [route, s] = info.end;
+  const [lastRoute, from, to, heading = to < from ? 1 : 0] = info.segs[info.segs.length - 1];
+  const p = pose(lastRoute, to, heading);
+  const { route: r, s: s0, mode, curStop, signFocus } = state;
+  // räkna ut vyn som om bilen redan stod där (skylten man klickade på har fokus: bortse från den)
+  Object.assign(state, { route, s, mode: 'scroll', curStop: stopAt(route, s), signFocus: null });
+  const cam = baseTarget(p);
+  Object.assign(state, { route: r, s: s0, mode, curStop, signFocus });
+  info.cache = { key, cam, p };
+  return info.cache;
+}
+
+/** Kamerans mål utan hänsyn till var körningen slutar. */
+function baseTarget(p) {
   const v = viewport();
   const bz = baseZoom();
   const rects = state.parkAnim || state.mode !== 'drive' ? focusRects() : null;
@@ -267,7 +311,9 @@ function clampToWorld(v, x, y) {
   const my = v.ay / v.z;
   const my2 = (v.vh - v.ay) / v.z;
   // mobil: kontaktkortet står nära världens överkant, så kameran får gå förbi kanten där
-  const over = isMobile() && state.curStop && viewStop() === 'kontakt' ? 400 : 40;
+  // (även på väg dit, annars glider den sista biten efter att bilen stannat)
+  const toKontakt = state.driveInfo?.end[0] === 'K' || (state.curStop && viewStop() === 'kontakt');
+  const over = isMobile() && toKontakt ? 400 : 40;
   return [clamp(x, mx, WORLD_W - mx), clamp(y, my - over, WORLD_H - my2 + 40)];
 }
 

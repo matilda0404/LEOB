@@ -41,6 +41,7 @@ import { initScene } from './scene.js';
 import { placeVehicle, renderCar, stepHeading } from './car.js';
 import {
   applyCam,
+  arrivalWeight,
   camTarget,
   holdCarInView,
   nodeNow,
@@ -380,14 +381,15 @@ function loop(t) {
     onStop(stop);
   }
 
-  // kameran glider mot målet (snabbare under körning och direkt efter en körning)
+  // kameran glider mot målet (snabbare under körning och direkt efter en körning);
+  // sista biten av körningen hänger den med bilen (camera.js arrivalWeight)
   const [tx, ty, tz] = camTarget(p);
   if (
     state.camCatchUp &&
     (state.mode !== 'scroll' || (Math.abs(tx - state.cam.x) < 2 && Math.abs(ty - state.cam.y) < 2))
   )
     state.camCatchUp = false;
-  const rate = state.camCatchUp ? 0.2 : state.mode === 'drive' ? 0.1 : 0.05;
+  const rate = state.camCatchUp ? 0.2 : state.mode === 'drive' ? 0.1 + 0.5 * arrivalWeight() : 0.05;
   const k = reduceMotion() ? 1 : 1 - Math.pow(1 - rate, dt);
   state.zoom += (tz - state.zoom) * k;
   if (Math.abs(tz - state.zoom) < 2e-4) state.zoom = tz;

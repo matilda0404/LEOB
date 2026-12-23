@@ -32,6 +32,9 @@ export function drive(segs, end, after) {
   const duration = reduceMotion() ? 1 : Math.min(8000, Math.max(1200, total / 0.7));
   const t0 = performance.now();
   let last = t0;
+  // för kameran: var i körningen bilen är och var den slutar (camera.js arrivalWeight)
+  const info = { segs, i: 0, f: 0, end };
+  state.driveInfo = info;
 
   function step(now) {
     // dt i bildrutor à 60 fps (som i main.js), för vändningen
@@ -48,6 +51,8 @@ export function drive(segs, end, after) {
     }
     const [routeKey, from, to] = segs[i];
     const f = lengths[i] ? (d - acc) / lengths[i] : 1;
+    info.i = i;
+    info.f = Math.min(1, f);
     if (segs[i][3] !== undefined) state.headingTarget = segs[i][3];
     else if (lengths[i] > 0) state.headingTarget = to < from ? 1 : 0; // baklänges längs banan = vänd bil
     stepHeading(dt);
@@ -62,6 +67,7 @@ export function drive(segs, end, after) {
       state.poseRoute = state.route;
       state.poseS = state.s;
       state.mode = 'scroll';
+      state.driveInfo = null;
       state.camCatchUp = true; // kortet ska synas direkt, inte glida in långsamt
       if (after) after();
     }

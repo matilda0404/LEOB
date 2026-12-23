@@ -22,6 +22,7 @@ export const state = {
   cam: { x: 2240, y: 1460 },
   hLock: false, // låst vågrät kamera under pågående körning
   signFocus: null, // skylten (nyckel i CHOICES) som har tangentbordsfokus – kameran visar den
+  driveInfo: null, // pågående körning, för kamerans landning: {segs, i, f, end}
   nextLock: false, // nästa körning ska ha låst kamera
   camCatchUp: false, // efter en körning: kameran glider snabbt till sidans läge
 
