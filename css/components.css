@@ -243,18 +243,6 @@
   z-index: -1;
 }
 
-.lb {
-  display: block;
-  width: 400px;
-  margin: 0 0 24px 0;
-}
-
-.tagl {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .slogan {
   font-family: var(--font-display);
   font-weight: 600;
