@@ -731,41 +731,6 @@ form.kform textarea {
   pointer-events: none;
 }
 
-/*
- * Skylten som ska väljas lyser upp två gånger. Glödkanten är en egen path (signs.js) som
- * bara animerar opacity – det kan kompositorn sköta. Att animera stroke/stroke-width
- * gav layout och ommålning av hela världslagret i varje bildruta. Kanten tänds och
- * släcks tvärt vid 25 % och 75 %, som när stroke tidigare växlade mellan none och gul.
- */
-.sign .glow {
-  opacity: 0;
-}
-
-.sign.choose .glow {
-  animation: glow 2.8s ease-in-out 2;
-}
-
-@keyframes glow {
-  0%,
-  24.9% {
-    opacity: 0;
-  }
-
-  25%,
-  75% {
-    opacity: 0.9;
-  }
-
-  50% {
-    opacity: 0.8;
-  }
-
-  75.1%,
-  100% {
-    opacity: 0;
-  }
-}
-
 /* Gul etikett i världen ("Välj väg" m.fl.) */
 .chip {
   position: absolute;
@@ -1324,9 +1289,8 @@ body.map-open #minimap {
 
 /* ---------- Minskad rörelse ---------- */
 @media (prefers-reduced-motion: reduce) {
-  /* Oändliga animationer (blinkljus, skyltglöd) stängs av helt */
-  .beacon,
-  .sign.choose .glow {
+  /* Oändliga animationer (blinkljus) stängs av helt */
+  .beacon {
     animation: none;
   }
 

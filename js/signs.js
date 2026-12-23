@@ -135,11 +135,10 @@ function signSvg(key, label, dir, pole = DEFAULT_POLE) {
     inner = `M${viewW - 15} 25 H45 L17 54 L45 83 H${viewW - 15} Z`;
     postX = 42 + bodyW / 2;
   }
-  // .glow: skyltens glödkant, som bara tonas med opacity (se components.css)
   return {
     width: viewW * SIGN_SCALE,
     postX: postX * SIGN_SCALE,
-    html: `<svg viewBox="0 0 ${viewW} ${PLATE_H + pole}" aria-hidden="true" focusable="false">  <g class="plate"><path d="${plate}" fill="#2a5fb4"/><path class="glow" d="${plate}" fill="none" stroke="${COLOR.accent}" stroke-width="4"/><path d="${inner}" fill="none" stroke="#fff" stroke-width="4"/>
+    html: `<svg viewBox="0 0 ${viewW} ${PLATE_H + pole}" aria-hidden="true" focusable="false">  <g class="plate"><path d="${plate}" fill="#2a5fb4"/><path d="${inner}" fill="none" stroke="#fff" stroke-width="4"/>
   <text x="${postX}" y="${54 + fontSize * 0.35}" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-weight="600" font-size="${fontSize}" fill="${COLOR.heading}" letter-spacing=".5">${text}</text></g></svg>`,
   };
 }
