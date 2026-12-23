@@ -261,7 +261,12 @@ function centerLines(key, g, type, L) {
   }
   if (type === 'country') {
     out += [-1, 1]
-      .map((side) => offsetLine(g, (q) => side * (q.hw - 3), '#e6e6df', 3, { dash: '44 24' }))
+      .map((side) =>
+        offsetLine(g, (q) => side * (q.hw - 3), '#e6e6df', 2, {
+          dash: '44 24',
+          attrs: ' opacity=".3"', // nedtonade cykelfältslinjer
+        }),
+      )
       .join('');
   }
   return out;
