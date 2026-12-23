@@ -4,7 +4,7 @@
  */
 import { reduceMotion } from './config.js';
 import { byId } from './util.js';
-import { routes, MARKS, STOP_TARGETS, arcRoute, fullSegment, stopAt } from './routes.js';
+import { routes, MARKS, STOP_TARGETS, stopAt } from './routes.js';
 import { CHOICES } from './signs.js';
 import { placeVehicle, stepHeading } from './car.js';
 import { applyCam, camTarget } from './camera.js';
@@ -179,20 +179,6 @@ export function goStop(id, focus = false) {
     return;
   }
   teleport(routeKey, routeKey === 'ring' ? s : s + 20);
-}
-
-/** "Scrolla för att köra"-knappen: kör från Hem till Om oss. */
-export function driveStart() {
-  if (state.mode !== 'scroll') return;
-  const sOm = STOP_TARGETS.om()[1] + 20;
-  if (state.route === 'ring') {
-    state.nextLock = true;
-    drive([fullSegment(arcRoute('RB1', 'N', 'S')), ['B', 0, sOm]], ['B', sOm]);
-  } else if (state.route === 'B') {
-    state.targetS = sOm;
-  } else {
-    goStop('om');
-  }
 }
 
 /** Till kontaktsidan: kör via skylten om bilen är nära, annars blända över. */

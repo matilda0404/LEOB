@@ -278,12 +278,6 @@
     min-height: calc(44px / var(--z, 0.8));
   }
 
-  /* "Scrolla för att köra": normala pillerproportioner, klickytan når ändå 44 px (components.css) */
-  .tip {
-    gap: calc(6px / var(--z, 0.8));
-    padding: calc(7px / var(--z, 0.8)) calc(13px / var(--z, 0.8));
-  }
-
   /* Hemtexten radbryts smalare */
   br.mbr {
     display: inline;

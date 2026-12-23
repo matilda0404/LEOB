@@ -52,32 +52,6 @@
   letter-spacing: 0.04em;
 }
 
-/* Tips-knapp i hemkortet ("Scrolla för att köra") – diskret pill */
-.tip {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 22px;
-  padding: 8px 20px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: rgba(150, 173, 197, 0.18);
-  color: var(--color-label);
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-body);
-  font-size: var(--fs-text);
-  line-height: normal;
-  cursor: pointer;
-  transition:
-    transform 0.15s,
-    box-shadow 0.15s;
-}
-
-.tip:hover {
-  background: rgba(150, 173, 197, 0.28);
-}
-
-.tip .arr,
 .pillbtn .arr {
   width: 1.15em;
   height: 1.15em;
@@ -1404,7 +1378,6 @@ body.map-open #minimap {
    elementet gör träffytan minst 44 × 44 px. I världen är allt skalat med --z. */
 header.top nav a,
 .btn,
-.tip,
 .wcard.pcard a,
 #c-kontakt .kpeople a {
   position: relative;
@@ -1413,7 +1386,6 @@ header.top nav a,
 header.top nav a::after,
 .btn::after,
 .mlabel::after,
-.tip::after,
 .parked::after,
 .wcard.pcard a::after,
 #c-kontakt .kpeople a::after {
@@ -1427,7 +1399,6 @@ header.top nav a::after,
 }
 
 .wcard .btn::after,
-.tip::after,
 .parked::after,
 .wcard.pcard a::after,
 #c-kontakt .kpeople a::after {

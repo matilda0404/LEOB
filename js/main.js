@@ -31,7 +31,7 @@ import {
   applyZ,
   alignFordon,
   alignMobile,
-  alignHomeButton,
+  alignHomeText,
   measureCards,
   CARDS,
 } from './layout.js';
@@ -42,7 +42,7 @@ import { placeVehicle, renderCar, stepHeading } from './car.js';
 import { applyCam, camTarget, nodeNow, viewport, updateWorldSharpness } from './camera.js';
 import { onStop, focusStopHeading, setCurrentPage } from './stops.js';
 import { PAGES, pageUrl, pageFromLocation } from './pages.js';
-import { drive, choose, goStop, driveStart, contact, jumpCameraToCar } from './driving.js';
+import { drive, choose, goStop, contact, jumpCameraToCar } from './driving.js';
 import { renderParking, hitchTrailer } from './parking.js';
 import { initMap, makeMap, updateMini, isMapOpen } from './map.js';
 import { initMenu } from './menu.js';
@@ -82,7 +82,7 @@ alignMobile();
 
 initWorldSize();
 snapSigns();
-alignHomeButton(); // vid storleksändring körs den i redrawAll (efter att vägarna ritats om)
+alignHomeText(); // vid storleksändring körs den i redrawAll (efter att vägarna ritats om)
 
 /* ================= Karta ================= */
 
@@ -172,8 +172,6 @@ document.addEventListener('click', (e) => {
   const act = actEl.dataset.act;
   if (act === 'kontakt') {
     contact();
-  } else if (act === 'drivestart') {
-    driveStart();
   } else if (act === 'unhitch') {
     if (state.hitched && !state.parkAnim && state.mode === 'scroll') hitchTrailer(false);
   }
@@ -399,7 +397,7 @@ function redrawAll() {
   makeMap();
   renderParking();
   snapSigns();
-  alignHomeButton();
+  alignHomeText();
 }
 
 alignLot();
@@ -407,7 +405,7 @@ measureCards();
 renderCar();
 drawWorld();
 snapSigns();
-alignHomeButton();
+alignHomeText();
 state.worldDrawn = true;
 renderParking();
 makeMap();
@@ -446,7 +444,7 @@ function layoutAfterResize() {
   rerenderSigns();
   alignSigns();
   alignMobile();
-  alignHomeButton();
+  alignHomeText();
   syncPoles();
   // korthöjderna mäts efter att bredderna ovan satts
   centerOm();

@@ -338,23 +338,25 @@ export function layoutPeople() {
 
 /** Mobil: kort och skyltar på vänster sida linjerar mot innehållets vänsterkant (358 px-bredden). */
 /**
- * Mobil: hjälteblocket flyttas upp (och kameran med, se camera.js) tills "Scrolla för att köra"
- * har överkant i höjd med skylten "Kontakta nu" – rondellen hamnar då längre ned under knappen.
+ * Mobil: hjälteblocket flyttas upp (och kameran med, se camera.js) tills texten
+ * slutar strax ovanför skylten "Kontakta nu" – rondellen hamnar då längre ned under texten.
  */
 export const mobileHome = { shift: 0 };
 
-export function alignHomeButton() {
+const HOME_TEXT_GAP = 22; // luft mellan textens nederkant och skyltens överkant
+
+export function alignHomeText() {
   if (!isMobile()) return;
   const card = byId('c-hem');
-  const tip = card && card.querySelector('.tip');
+  const text = card && card.querySelector('p');
   const k = CHOICES.K && CHOICES.K.rect;
-  if (!tip || !k) return;
+  if (!text || !k) return;
   // grundläge: 32 px luft under menyn i stället för att ligga tryckt mot den
   const baseY = Y(700) + Math.round(32 / baseZoom());
-  let top = 0;
-  for (let el = tip; el && el !== card; el = el.offsetParent) top += el.offsetTop;
+  let bottom = text.offsetHeight + HOME_TEXT_GAP;
+  for (let el = text; el && el !== card; el = el.offsetParent) bottom += el.offsetTop;
   const plateTop = k.y + 18 * SIGN_SCALE; // skyltplattan börjar 18 enheter ned i skyltens SVG
-  mobileHome.shift = Math.max(0, Math.round(baseY + top - plateTop));
+  mobileHome.shift = Math.max(0, Math.round(baseY + bottom - plateTop));
   placeCard('c-hem', { y: baseY - mobileHome.shift });
   alignKontakt();
 }
