@@ -72,6 +72,14 @@ export const MOBILE_TJANSTER_X = 3940;
 export const homeCamX = () =>
   isMobile() ? MOBILE_HOME_X : isCompact() ? 2400 : isLaptop() ? 2500 : 2400;
 
+/**
+ * Platta: i första vyn (hero) ligger vägen längre åt vänster i förhållande till innehållet, så
+ * att skylten "Kontakta nu" får plats. Kameran glider tillbaka till homeCamX på väg mot Om.
+ */
+const HERO_SHIFT = 120;
+export const heroCamX = () =>
+  homeCamX() + (isCompact() && !isMobile() && !isLow() ? HERO_SHIFT : 0);
+
 /*
  * Kontoret i slutet av Kontakt-vägen: vänsterkant, bredd, x där vägen slutar
  * framför byggnaden och gårdens nederkant.

@@ -13,6 +13,7 @@ import {
   OFFICE_LIT_WINDOWS,
   Y,
   baseZoom,
+  heroCamX,
   homeCamX,
   isCompact,
   isDesktop,
@@ -187,7 +188,7 @@ export function applyTablet() {
   if (isMobile() || !isCompact()) return;
   const vw = innerWidth;
   const z = baseZoom();
-  placeCard('c-hem', { x: Math.round(2400 + ((vw - 650) / 2 - vw / 2) / z) });
+  placeCard('c-hem', { x: Math.round(heroCamX() + ((vw - 650) / 2 - vw / 2) / z) });
   const left = contentLeft();
   if (left == null) return;
   // Utland: högerkanten före vägen ned från Hem; vänsterkanten tidigast i innehållets kant

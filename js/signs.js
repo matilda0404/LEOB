@@ -7,6 +7,7 @@ import {
   ROAD_W,
   Y,
   baseZoom,
+  heroCamX,
   homeCamX,
   isCompact,
   isLaptop,
@@ -197,8 +198,8 @@ export function alignSigns() {
   const right = contentRight();
   if (right == null) return;
   const z = baseZoom();
-  const camX = homeCamX();
   ['R2T', 'K'].forEach((key) => {
+    const camX = key === 'K' ? heroCamX() : homeCamX();
     const c = CHOICES[key];
     const el = signButtons[key];
     const sign = signSvg(key, c.label, c.dir, c.pole);
@@ -358,7 +359,7 @@ export function snapSigns() {
       ['R3S', 4],
       ['R3T', -4],
       // högst till skärmens kant i Hem-vyn
-      ['K', 4, screenToWorldX(homeCamX(), innerWidth - 6, baseZoom())],
+      ['K', 4, screenToWorldX(heroCamX(), innerWidth - 6, baseZoom())],
     ],
     asphalt,
     snapKey,

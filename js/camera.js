@@ -13,6 +13,7 @@ import {
   WORLD_H,
   Y,
   baseZoom,
+  heroCamX,
   homeCamX,
   isCompact,
   isDesktop,
@@ -122,27 +123,35 @@ const peopleTop = () => state.peopleTop ?? officeY();
 /** Kamerans vågräta låsning per sida: [hem, fordon, tjänster, kontakt]. */
 function lockPositions() {
   const home = homeCamX();
+  const hero = heroCamX();
   if (state.compact) {
     return {
       home,
+      hero,
       fordon: 1700,
       tjanster: isMobile() ? MOBILE_TJANSTER_X : 4200,
       kontakt: isLow() ? lowKontaktLock() : isMobile() ? mobileKontaktLock() : 4016,
     };
   }
-  if (!isDesktop()) return { home, fordon: 1553, tjanster: 4016, kontakt: 4100 };
-  return { home, fordon: 1553, tjanster: 4016, kontakt: desktopLock.kontakt };
+  if (!isDesktop()) return { home, hero, fordon: 1553, tjanster: 4016, kontakt: 4100 };
+  return { home, hero, fordon: 1553, tjanster: 4016, kontakt: desktopLock.kontakt };
 }
 
 /** Vilken låsning som gäller vid respektive korsning. */
-const NODE_LOCK = { RB1: 'home', RB2: 'home', RB3: 'fordon', J4: 'tjanster', Kend: 'kontakt' };
+const NODE_LOCK = { RB1: 'hero', RB2: 'home', RB3: 'fordon', J4: 'tjanster', Kend: 'kontakt' };
+
+/** Hem-sidans låsning: hero-läget i första vyn, mjukt över till home medan bilen kör nedåt. */
+const HERO_END = 1650;
+const HOME_START = 2150;
+const homeLockX = (lock, p) =>
+  lock.hero + (lock.home - lock.hero) * clamp((p.y - HERO_END) / (HOME_START - HERO_END), 0, 1);
 
 /** Vågrät kameraposition för bilens läge p. */
 function lockedX(lock, p) {
   const node = nodeNow();
   if (node) return lock[NODE_LOCK[node]];
   if (p.x >= 3112 && p.y < 2500) return lock.kontakt;
-  if (p.y < Y(3975) && p.x < 3112) return lock.home;
+  if (p.y < Y(3975) && p.x < 3112) return homeLockX(lock, p);
   if (p.x < 2780) return lock.fordon;
   if (isMobile()) return p.x < 4150 && p.y < Y(4100) ? MOBILE_AKUT_X : MOBILE_TJANSTER_X;
   return lock.tjanster;
@@ -237,7 +246,7 @@ export function camTarget(p) {
     // låst vågrätt under körningen, tittar lite framåt i höjdled
     const a = toRad(p.ang);
     const ahead = 1 - 2 * p.e;
-    return [lock.home, clampCam(v, p.x, p.y + Math.sin(a) * 120 * ahead, p)[1], bz];
+    return [homeLockX(lock, p), clampCam(v, p.x, p.y + Math.sin(a) * 120 * ahead, p)[1], bz];
   }
 
   if (rects && state.compact) {
