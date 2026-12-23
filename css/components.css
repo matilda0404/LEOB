@@ -264,6 +264,12 @@
   color: var(--color-label);
 }
 
+/* Hemtextens andra stycke: luft i stället för bara radbrytning */
+.hemstycke {
+  display: block;
+  margin-top: 0.8em;
+}
+
 /* ---------- Om ---------- */
 #c-om .split {
   grid-template-columns: 1fr;
