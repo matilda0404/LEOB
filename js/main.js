@@ -413,11 +413,12 @@ function loop(t) {
 /** Ritar om allt som beror på layouten. */
 function redrawAll() {
   alignLot();
-  drawWorld();
-  makeMap();
+  measureCards(); // typsnitt och kortbredder kan ha ändrat höjderna
+  const redrawn = drawWorld();
   renderParking();
   snapSigns();
   alignHomeText();
+  if (redrawn) makeMap();
 }
 
 alignLot();
@@ -575,5 +576,19 @@ function warmArcRoutes() {
   whenIdle(next);
 }
 warmArcRoutes();
+
+/*
+ * Bilderna i korten hämtas och avkodas i lugn och ro när sidan är klar, en i taget. Annars
+ * laddas de först när bilen är nästan framme, mitt i scrollen, och dyker upp för sent.
+ */
+async function warmImages() {
+  if (navigator.connection?.saveData) return;
+  for (const img of document.querySelectorAll('#world img[loading="lazy"]')) {
+    img.loading = 'eager';
+    await img.decode().catch(() => {});
+  }
+}
+if (document.readyState === 'complete') warmImages();
+else addEventListener('load', warmImages, { once: true });
 
 initMenu();

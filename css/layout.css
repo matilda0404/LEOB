@@ -13,21 +13,10 @@ header.top {
   align-items: center;
   justify-content: space-between;
   padding: 0 4vw;
-  background: rgba(1, 14, 14, 0.86);
-  backdrop-filter: blur(10px);
+  /* tät bakgrund i stället för oskärpa: världen under rör sig i varje bildruta, så
+     oskärpan räknades om hela tiden (mätt: ~20 % av kompositorns tid) */
+  background: rgba(1, 14, 14, 0.93);
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-/*
- * Pekskärmar (oftast mobiler): ingen oskärpa bakom sidhuvudet. Världen under det rör sig
- * i varje bildruta, så oskärpan måste räknas om hela tiden (mätt: ~20 % av kompositorns
- * tid per bildruta). En något tätare bakgrund ger nästan samma intryck.
- */
-@media (hover: none) and (pointer: coarse) {
-  header.top {
-    background: rgba(1, 14, 14, 0.93);
-    backdrop-filter: none;
-  }
 }
 
 /* Logotypen fungerar som hemknapp; vertikal padding ger en klickyta på minst 44 px */

@@ -87,6 +87,8 @@ Inga ramverk och inga onödiga beroenden. Lägg bara till ett beroende efter avs
 
 ### Typsnitt
 
+Typsnitten ligger i `fonts/` och deklareras i `css/fonts.css` (inte Google Fonts), så att texten visas direkt.
+
 - **Kororo** (finns ej som fil → fallback **Barlow**) – rubriker och labels.
 - **EB Garamond 400** – brödtext. Brandguiden anger 300, men EB Garamond börjar på 400 (lättaste vikten som finns), så brödtexten använder 400 (`--font-weight-body` i `css/tokens.css`).
 - **Barlow 600, VERSALER** – knappar och meny.

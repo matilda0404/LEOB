@@ -5,7 +5,7 @@
 import { ROAD_W } from './config.js';
 import { COLOR } from './colors.js';
 import { f2, smoothstep, toRad, unitVec } from './util.js';
-import { curveSpans, subPath } from './geometry.js';
+import { curveSpans, polyline, subPath } from './geometry.js';
 import {
   routes,
   PATHS,
@@ -141,16 +141,19 @@ export function clearGeometryCache() {
 /* ---------- SVG-byggstenar ---------- */
 
 /** Punkt förskjuten `offset` px längs normalen. */
-const offsetPoint = (q, offset) => f2(q.x + q.nx * offset) + ',' + f2(q.y + q.ny * offset);
+const offsetXY = (q, offset) => [q.x + q.nx * offset, q.y + q.ny * offset];
+const offsetPoint = (q, offset) => offsetXY(q, offset).map(f2).join(',');
+
+/** Vägens ena kant och tillbaka längs den andra, som en sluten bana. */
+const roadOutline = (g, first) =>
+  polyline(g.map((q) => offsetXY(q, first(q)))) +
+  'L' +
+  polyline([...g].reverse().map((q) => offsetXY(q, -first(q)))).slice(1) +
+  'Z';
 
 /** Fylld vägkropp: halv bredd + extra på båda sidor. */
 function roadPolygon(g, extra, color) {
-  let d = '';
-  g.forEach((q, i) => {
-    d += (i ? 'L' : 'M') + offsetPoint(q, q.hw + extra);
-  });
-  for (let i = g.length - 1; i >= 0; i--) d += 'L' + offsetPoint(g[i], -(g[i].hw + extra));
-  return `<path${asphaltClass(color)} d="${d}Z" fill="${color}"/>`;
+  return `<path${asphaltClass(color)} d="${roadOutline(g, (q) => q.hw + extra)}" fill="${color}"/>`;
 }
 
 /**
@@ -164,12 +167,11 @@ function offsetLine(
   width,
   { dash = '', from = 0, to = g.length - 1, attrs = '' } = {},
 ) {
-  let d = '';
-  for (let i = from; i <= to; i++) {
-    d +=
-      (i === from ? 'M' : 'L') +
-      offsetPoint(g[i], typeof offset === 'function' ? offset(g[i]) : offset);
-  }
+  const d = polyline(
+    g
+      .slice(from, to + 1)
+      .map((q) => offsetXY(q, typeof offset === 'function' ? offset(q) : offset)),
+  );
   return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linejoin="round"${attrs}/>`;
 }
 
@@ -401,12 +403,7 @@ export function roadAreaPath() {
   const extra = 18; // ut till räckena
   let d = '';
   for (const key of ROAD_KEYS) {
-    const g = cachedGeometry(key);
-    g.forEach((q, i) => {
-      d += (i ? 'L' : 'M') + offsetPoint(q, -(q.hw + extra));
-    });
-    for (let i = g.length - 1; i >= 0; i--) d += 'L' + offsetPoint(g[i], g[i].hw + extra);
-    d += 'Z';
+    d += roadOutline(cachedGeometry(key), (q) => -(q.hw + extra));
   }
   const r = RING_R + ROAD_W / 2 + extra;
   for (const rb in ROUNDABOUT_ARMS) {

@@ -2,6 +2,7 @@
  * Minikartan (#minimap) och helskärmskartan (#mapModal).
  * Kartbilden är en kopia av världens SVG, med fordon och olyckan förenklade.
  */
+import { conesReady } from './lights.js';
 import { WORLD_W, WORLD_H } from './config.js';
 import { COLOR } from './colors.js';
 import { $, $$, SVG_NS } from './util.js';
@@ -29,58 +30,6 @@ let miniSizeKey = '';
 let mapUrl = null; // blob-adressen till kartbilden (släpps när en ny skapas)
 let opener = null; // elementet som hade fokus när kartan öppnades
 
-/*
- * Ljuskäglorna i världen är PNG-filer (<image href="img/…">). En SVG som visas via
- * <img> får inte ladda externa filer, så i kartkopian bäddas de in som data-URI:er
- * – en gång per bild (<use> pekar på den), annars blir kartfilen flera MB.
- */
-const embeddedImages = {}; // filnamn → data-URI
-let imagesLoading = null;
-
-/** Hämtar världens bilder som data-URI:er (en gång). */
-function loadEmbeddedImages() {
-  if (imagesLoading) return imagesLoading;
-  const files = [...new Set($$('#roadSvg image').map((img) => img.getAttribute('href')))];
-  imagesLoading = Promise.all(
-    files.map(async (file) => {
-      const blob = await (await fetch(file)).blob();
-      embeddedImages[file] = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }),
-  );
-  return imagesLoading;
-}
-
-/** Byter kopians <image> mot <use> som pekar på en inbäddad bild i <defs>. */
-function embedImages(copy) {
-  const defs = document.createElementNS(SVG_NS, 'defs');
-  const ids = {};
-  copy.querySelectorAll('image').forEach((img) => {
-    const file = img.getAttribute('href');
-    const data = embeddedImages[file];
-    if (!data) return;
-    // alla bilder med samma fil har samma läge och storlek (ljuskäglorna)
-    const box = ['x', 'y', 'width', 'height'].map((a) => `${a}="${img.getAttribute(a)}"`).join(' ');
-    const key = file + box;
-    if (!ids[key]) {
-      ids[key] = 'emb' + Object.keys(ids).length;
-      const image = document.createElementNS(SVG_NS, 'image');
-      image.setAttribute('id', ids[key]);
-      image.setAttribute('href', data);
-      for (const a of ['x', 'y', 'width', 'height']) image.setAttribute(a, img.getAttribute(a));
-      defs.appendChild(image);
-    }
-    const use = document.createElementNS(SVG_NS, 'use');
-    use.setAttribute('href', '#' + ids[key]);
-    img.replaceWith(use);
-  });
-  copy.prepend(defs);
-}
-
 /** Kopplar klick på minikartan, stängknappen, bakgrunden och Escape. */
 export function initMap() {
   addEventListener('resize', () => {
@@ -101,8 +50,12 @@ export function initMap() {
 /** Är helskärmskartan öppen? */
 export const isMapOpen = () => !modal.hidden;
 
-/** Skapar kartbilden från världens SVG. */
+/** Skapar kartbilden från världens SVG, när lyktornas ljus är klart. */
 export function makeMap() {
+  conesReady.then(drawMap);
+}
+
+function drawMap() {
   const copy = $('#roadSvg').cloneNode(true);
   copy.removeAttribute('id');
   copy.setAttribute('xmlns', SVG_NS);
@@ -114,20 +67,12 @@ export function makeMap() {
     }).join('') +
     `<rect x="${SCENE.x - 140}" y="${SCENE.y - 60}" width="280" height="14" fill="${COLOR.accent}"/>`;
   copy.appendChild(extras);
-  if (Object.keys(embeddedImages).length) {
-    embedImages(copy);
-  } else if (!imagesLoading) {
-    // första gången: rita om kartan när bilderna hämtats
-    loadEmbeddedImages()
-      .then(makeMap)
-      .catch(() => {});
-  }
   if (mapUrl) URL.revokeObjectURL(mapUrl);
   mapUrl = URL.createObjectURL(
     new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }),
   );
   miniImg.src = mapUrl;
-  fullImg.src = mapUrl;
+  if (isMapOpen()) fullImg.src = mapUrl; // annars först när kartan öppnas
 }
 
 /** Centrerar minikartan på bilen och vrider bilsymbolen. */
@@ -148,6 +93,7 @@ export function updateMini(p) {
 function openMap() {
   opener = document.activeElement;
   modal.hidden = false;
+  if (mapUrl) fullImg.src = mapUrl;
   document.body.classList.add('map-open');
   outside.forEach((el) => {
     el.inert = true;

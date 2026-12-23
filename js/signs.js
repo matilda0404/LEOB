@@ -265,10 +265,10 @@ function asphaltShape(el) {
   return {
     el,
     stroke,
-    /** Kan formen träffa den lodräta linjen x mellan yTop och yBottom? */
-    covers: (x, yTop, yBottom) =>
-      x >= box.x - pad &&
-      x <= box.x + box.width + pad &&
+    /** Kan formen träffa rutan x0–x1, yTop–yBottom? */
+    touches: (x0, x1, yTop, yBottom) =>
+      x1 >= box.x - pad &&
+      x0 <= box.x + box.width + pad &&
       box.y - pad <= yBottom &&
       box.y + box.height + pad >= yTop,
   };
@@ -325,7 +325,7 @@ export function snapSigns() {
       if (pt) {
         pt.x = x;
         let hit = null;
-        const near = asphalt.filter((shape) => shape.covers(x, y0 - SEARCH, y0 + SEARCH));
+        const near = asphalt.filter((shape) => shape.touches(x, x, y0 - SEARCH, y0 + SEARCH));
         const fills = near.filter((shape) => !shape.stroke).map((shape) => shape.el);
         const strokes = near.filter((shape) => shape.stroke).map((shape) => shape.el);
         for (let y = Math.round(y0 - SEARCH); y <= y0 + SEARCH; y++) {
@@ -376,10 +376,10 @@ function keepPlatesOffRoad(entries, asphalt, resnap) {
   const svg = byId('roadSvg');
   if (!asphalt.length || !svg.createSVGPoint) return;
   const pt = svg.createSVGPoint();
-  const onRoad = (x, y) => {
+  const onRoad = (shapes, x, y) => {
     pt.x = x;
     pt.y = y;
-    return asphalt.some((shape) =>
+    return shapes.some((shape) =>
       shape.stroke ? shape.el.isPointInStroke(pt) : shape.el.isPointInFill(pt),
     );
   };
@@ -390,9 +390,10 @@ function keepPlatesOffRoad(entries, asphalt, resnap) {
     const top = c.rect.y + 18 * SIGN_SCALE;
     const bottom = c.rect.y + 90 * SIGN_SCALE;
     const blocked = (x0) => {
+      const near = asphalt.filter((shape) => shape.touches(x0, x0 + c.width, top, bottom));
       for (let y = top; y <= bottom; y += 6) {
         for (let x = x0; x <= x0 + c.width; x += 6) {
-          if (onRoad(x, y)) return true;
+          if (onRoad(near, x, y)) return true;
         }
       }
       return false;

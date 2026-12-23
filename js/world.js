@@ -28,6 +28,7 @@ import { CHOICES } from './signs.js';
 import { SCENE } from './scene.js';
 import { LOT, STALL_W, STALL_Y, STALL_Y_UPPER, TWO_ROWS, firstStallX } from './parkingLot.js';
 import { state, officeY, officeYardY } from './state.js';
+import { conesReady, lightsSvg } from './lights.js';
 
 const svg = byId('roadSvg');
 
@@ -39,8 +40,38 @@ export function initWorldSize() {
   svg.setAttribute('viewBox', '0 0 5600 ' + WORLD_H);
 }
 
-/** Ritar om hela världen. */
+let drawnKey = '';
+let drawnLamps = [];
+let drawnBuildings = [];
+
+/** Mörkret och lyktornas sken. */
+const worldLights = () => lightsSvg(drawnLamps, drawnBuildings, 'clip-path="url(#roadArea)"');
+
+// ljusbilderna behöver ljuskäglorna: tills de hämtats är det jämnt mörkt
+conesReady.then(() => {
+  const group = byId('lights');
+  if (group) group.innerHTML = worldLights();
+});
+
+/**
+ * Ritar om hela världen – bara om något som påverkar bilden har ändrats (storlek, kort,
+ * skyltar, kontor, parkering). Returnerar om den ritades om.
+ */
 export function drawWorld() {
+  const key = JSON.stringify([
+    innerWidth,
+    WORLD_H,
+    ROAD_W,
+    CARDS,
+    LOT,
+    SCENE.x,
+    SCENE.y,
+    officeY(),
+    officeYardY(),
+    Object.values(CHOICES).map((c) => c.rect),
+  ]);
+  if (key === drawnKey) return false;
+  drawnKey = key;
   clearGeometryCache();
   const oy = officeY();
   const office = {
@@ -53,8 +84,6 @@ export function drawWorld() {
 
   let roads = drawRoadNetwork();
   roads += bridgeSvg();
-  // vägen är extra skuggad där lyktorna inte når (under kontoret och parkeringen, som inte skuggas)
-  roads += `<path d="${roadAreaPath()}" fill="${COLOR.bg}" opacity=".36" mask="url(#nightMask)" pointer-events="none"/>`;
   roads += officeSvg(office);
   roads += roundaboutIslands();
   const lot = lotSvg();
@@ -85,8 +114,9 @@ export function drawWorld() {
       roadPts.push(c.x + RING_R * Math.cos(toRad(a)), c.y + RING_R * Math.sin(toRad(a)));
   }
 
-  const lamps = lampsSvg(blocks, roadPts);
+  const lamps = lampsSvg(blocks, roadPts, office);
   svg.innerHTML = `<rect width="${WORLD_W}" height="${WORLD_H}" fill="${COLOR.bg}"/>${roads}${lot}${lamps}`;
+  return true;
 }
 
 /** Kontorsgården och byggnaden (framifrån, efter kontor.jpg). */
@@ -323,8 +353,8 @@ function lotSvg() {
   return lot;
 }
 
-/** Gatlyktor: stolpar vid vägkanten, ljuskäglor och mörker (mask) där lamporna inte når. */
-function lampsSvg(blocks, roadPts) {
+/** Gatlyktor: stolpar vid vägkanten, sken och mörker där lamporna inte når (lights.js). */
+function lampsSvg(blocks, roadPts, office) {
   const lamps = [];
   const blocked = (x, y) =>
     blocks.some((b) => x > b.x - 30 && x < b.x + b.w + 30 && y > b.y - 30 && y < b.y + b.h + 30);
@@ -386,18 +416,19 @@ function lampsSvg(blocks, roadPts) {
     l.hy = l.y + (dy / d) * 26;
     l.rot = toDeg(Math.atan2(dy, dx));
   });
-  /*
-   * Ljuskäglan är en förrenderad, suddig bild (kägla med gradient + Gauss-oskärpa 36).
-   * Ett SVG-filter per lampa var mycket dyrt att rastrera vid varje zoomnivå.
-   *   lampkagla-hal.png  – svart kägla som "hål" i nattmasken
-   *   lampkagla-varm.png – varmt sken: tydligt på vägarna, svagt och utspritt i mörkret bredvid
-   */
-  const cone = (l, image, scale = 1.4, attrs = '') =>
-    `<g transform="translate(${f2(l.hx)},${f2(l.hy)}) rotate(${f2(l.rot)}) scale(${scale})"${attrs}><image href="img/${image}.png" x="-110" y="-235" width="490" height="470"/></g>`;
-
-  return `<defs><mask id="nightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${WORLD_W}" height="${WORLD_H}"><rect width="${WORLD_W}" height="${WORLD_H}" fill="#fff"/>${lamps.map((l) => cone(l, 'lampkagla-hal')).join('')}</mask><clipPath id="roadArea"><path d="${roadAreaPath()}"/></clipPath></defs>
-    <rect width="${WORLD_W}" height="${WORLD_H}" fill="${COLOR.bg}" opacity=".47" mask="url(#nightMask)" pointer-events="none"/>
-    ${lamps.map((l) => cone(l, 'lampkagla-varm', 2, ' opacity=".28"')).join('')}
-    <g clip-path="url(#roadArea)">${lamps.map((l) => cone(l, 'lampkagla-varm', 1.4, l.ring ? ' opacity=".6"' : '')).join('')}</g>
+  // vägens extra skugga och sken: inte på kontoret och parkeringen
+  const yardEdge = office.yardH > 0 ? 11 : 0; // gårdens grus sticker ut utanför byggnaden
+  drawnBuildings = [
+    {
+      x: office.x - yardEdge,
+      y: office.y,
+      w: office.w + 2 * yardEdge,
+      h: office.yardY + office.yardH - office.y,
+    },
+    LOT,
+  ];
+  drawnLamps = lamps;
+  return `<defs><clipPath id="roadArea"><path d="${roadAreaPath()}"/></clipPath></defs>
+    <g id="lights" pointer-events="none">${worldLights()}</g>
     ${lamps.map((l) => `<path d="M${f2(l.x)},${f2(l.y)}L${f2(l.hx)},${f2(l.hy)}" stroke="#2b3236" stroke-width="5" stroke-linecap="round"/><circle cx="${f2(l.x)}" cy="${f2(l.y)}" r="7" fill="#3b444a"/><circle cx="${f2(l.hx)}" cy="${f2(l.hy)}" r="5.5" fill="#f0cd92"/>`).join('')}`;
 }
