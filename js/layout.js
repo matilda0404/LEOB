@@ -93,7 +93,8 @@ export function positionCards() {
     if (IS_MOBILE) {
       // mobil: följ den utsträckta världen (några kort har egna lägen)
       if (id === 'c-fordon') y = Y(FORDON_CUT_Y) + 10;
-      else if (id === 'c-utland') y = 3520;
+      else if (id === 'c-utland')
+        y = 3455; // mitt för kurvans raka del
       else if (id === 'c-akut') y = y0 + STRETCH_Y + 220;
       else y = Y(y0);
     }
