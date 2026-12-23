@@ -20,6 +20,7 @@ import {
   ROAD_LAYERS,
   clearGeometryCache,
   drawRoadNetwork,
+  roadAreaPath,
   strokePath,
 } from './roads.js';
 import { CARDS } from './layout.js';
@@ -51,9 +52,11 @@ export function drawWorld() {
   };
 
   let roads = drawRoadNetwork();
+  roads += bridgeSvg();
+  // vägen är extra skuggad där lyktorna inte når (under kontoret och parkeringen, som inte skuggas)
+  roads += `<path d="${roadAreaPath()}" fill="${COLOR.bg}" opacity=".36" mask="url(#nightMask)" pointer-events="none"/>`;
   roads += officeSvg(office);
   roads += roundaboutIslands();
-  const bridge = bridgeSvg();
   const lot = lotSvg();
 
   // upptagna ytor (kort, parkering, scen, kontor, skyltar) – här får inget annat ritas
@@ -83,7 +86,7 @@ export function drawWorld() {
   }
 
   const lamps = lampsSvg(blocks, roadPts);
-  svg.innerHTML = `<rect width="${WORLD_W}" height="${WORLD_H}" fill="${COLOR.bg}"/>${roads}${bridge}${lot}${lamps}`;
+  svg.innerHTML = `<rect width="${WORLD_W}" height="${WORLD_H}" fill="${COLOR.bg}"/>${roads}${lot}${lamps}`;
 }
 
 /** Kontorsgården och byggnaden (framifrån, efter kontor.jpg). */
@@ -370,7 +373,7 @@ function lampsSvg(blocks, roadPts) {
       // vägpunkter på själva rondellringen räknas inte
       const offRing = (px, py) => Math.hypot(px - c.x, py - c.y) > RING_R + 8;
       if (blocked(x, y) || nearRoad(x, y, 70, offRing)) continue;
-      lamps.push({ x, y, ax: c.x, ay: c.y });
+      lamps.push({ x, y, ax: c.x, ay: c.y, ring: true });
     }
   }
 
@@ -387,13 +390,14 @@ function lampsSvg(blocks, roadPts) {
    * Ljuskäglan är en förrenderad, suddig bild (kägla med gradient + Gauss-oskärpa 36).
    * Ett SVG-filter per lampa var mycket dyrt att rastrera vid varje zoomnivå.
    *   lampkagla-hal.png  – svart kägla som "hål" i nattmasken
-   *   lampkagla-varm.png – svagt varmt sken ovanpå
+   *   lampkagla-varm.png – varmt sken: tydligt på vägarna, svagt och utspritt i mörkret bredvid
    */
-  const cone = (l, image) =>
-    `<g transform="translate(${f2(l.hx)},${f2(l.hy)}) rotate(${f2(l.rot)}) scale(1.4)"><image href="img/${image}.png" x="-110" y="-235" width="490" height="470"/></g>`;
+  const cone = (l, image, scale = 1.4, attrs = '') =>
+    `<g transform="translate(${f2(l.hx)},${f2(l.hy)}) rotate(${f2(l.rot)}) scale(${scale})"${attrs}><image href="img/${image}.png" x="-110" y="-235" width="490" height="470"/></g>`;
 
-  return `<defs><mask id="nightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${WORLD_W}" height="${WORLD_H}"><rect width="${WORLD_W}" height="${WORLD_H}" fill="#fff"/>${lamps.map((l) => cone(l, 'lampkagla-hal')).join('')}</mask></defs>
+  return `<defs><mask id="nightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${WORLD_W}" height="${WORLD_H}"><rect width="${WORLD_W}" height="${WORLD_H}" fill="#fff"/>${lamps.map((l) => cone(l, 'lampkagla-hal')).join('')}</mask><clipPath id="roadArea"><path d="${roadAreaPath()}"/></clipPath></defs>
     <rect width="${WORLD_W}" height="${WORLD_H}" fill="${COLOR.bg}" opacity=".47" mask="url(#nightMask)" pointer-events="none"/>
-    ${lamps.map((l) => cone(l, 'lampkagla-varm')).join('')}
+    ${lamps.map((l) => cone(l, 'lampkagla-varm', 2, ' opacity=".28"')).join('')}
+    <g clip-path="url(#roadArea)">${lamps.map((l) => cone(l, 'lampkagla-varm', 1.4, l.ring ? ' opacity=".6"' : '')).join('')}</g>
     ${lamps.map((l) => `<path d="M${f2(l.x)},${f2(l.y)}L${f2(l.hx)},${f2(l.hy)}" stroke="#2b3236" stroke-width="5" stroke-linecap="round"/><circle cx="${f2(l.x)}" cy="${f2(l.y)}" r="7" fill="#3b444a"/><circle cx="${f2(l.hx)}" cy="${f2(l.hy)}" r="5.5" fill="#f0cd92"/>`).join('')}`;
 }

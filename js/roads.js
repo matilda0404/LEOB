@@ -333,7 +333,7 @@ function roadLayer(key, layer) {
  * Rondellanslutning: vägens bredd + `extra`, med avrundade hörn (radie FLARE_R)
  * där den möter ringen. Ritas som en kil in till rondellens mitt.
  */
-function armShape(rb, arm, extra, color) {
+function armPath(rb, arm, extra) {
   const c = ROUNDABOUTS[rb];
   const th = toRad(ARM_ANGLE[arm]);
   const ux = Math.cos(th);
@@ -361,8 +361,11 @@ function armShape(rb, arm, extra, color) {
   const B = side(-1);
   const o1 = at(along + 6, halfW);
   const o2 = at(along + 6, -halfW);
-  return `<path${asphaltClass(color)} d="M${pt(o1)} L${pt(A.t1)} A${filletR},${filletR} 0 0 ${A.sweep} ${pt(A.t2)} L${f2(c.x)},${f2(c.y)} L${pt(B.t2)} A${filletR},${filletR} 0 0 ${1 - B.sweep} ${pt(B.t1)} L${pt(o2)} Z" fill="${color}"/>`;
+  return `M${pt(o1)} L${pt(A.t1)} A${filletR},${filletR} 0 0 ${A.sweep} ${pt(A.t2)} L${f2(c.x)},${f2(c.y)} L${pt(B.t2)} A${filletR},${filletR} 0 0 ${1 - B.sweep} ${pt(B.t1)} L${pt(o2)} Z`;
 }
+
+const armShape = (rb, arm, extra, color) =>
+  `<path${asphaltClass(color)} d="${armPath(rb, arm, extra)}" fill="${color}"/>`;
 
 /** Räckesbågar runt rondellerna – avbrutna vid varje anslutning. */
 function roundaboutRailArcs() {
@@ -389,6 +392,30 @@ function roundaboutRailArcs() {
 }
 
 /* ---------- Hela vägnätet ---------- */
+
+/**
+ * Hela vägnätets yta (med vägren och räcken) som en enda bana, för lyktornas sken på vägen.
+ * Alla delar har samma varvriktning, så att överlapp inte blir hål.
+ */
+export function roadAreaPath() {
+  const extra = 18; // ut till räckena
+  let d = '';
+  for (const key of ROAD_KEYS) {
+    const g = cachedGeometry(key);
+    g.forEach((q, i) => {
+      d += (i ? 'L' : 'M') + offsetPoint(q, -(q.hw + extra));
+    });
+    for (let i = g.length - 1; i >= 0; i--) d += 'L' + offsetPoint(g[i], g[i].hw + extra);
+    d += 'Z';
+  }
+  const r = RING_R + ROAD_W / 2 + extra;
+  for (const rb in ROUNDABOUT_ARMS) {
+    const c = ROUNDABOUTS[rb];
+    d += `M${c.x - r},${c.y}a${r},${r} 0 1,1 ${2 * r},0a${r},${r} 0 1,1 ${-2 * r},0Z`;
+    for (const arm of ROUNDABOUT_ARMS[rb]) d += armPath(rb, arm, extra);
+  }
+  return d;
+}
 
 /** SVG för alla vägar och rondeller (utan öar, bro och byggnader). */
 export function drawRoadNetwork() {
