@@ -223,7 +223,7 @@
   font-style: italic;
   font-size: var(--fs-text);
   line-height: 1.15;
-  color: var(--color-label);
+  color: var(--color-heading);
 }
 
 /* Hemtextens andra stycke: luft i stället för bara radbrytning */
