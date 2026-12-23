@@ -228,6 +228,12 @@
   color: var(--color-heading);
 }
 
+/* Hemtexten: smalt block så att styckenas rader blir ungefär lika långa */
+.hemtxt {
+  display: inline-block;
+  max-width: 16.5em;
+}
+
 /* Hemtextens andra stycke: luft i stället för bara radbrytning */
 .hemstycke {
   display: block;

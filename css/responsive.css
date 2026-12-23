@@ -45,13 +45,6 @@
   }
 }
 
-/* ---------- Under desktop: slogan på två rader ---------- */
-@media (max-width: 1199.98px) {
-  br.mbr {
-    display: inline;
-  }
-}
-
 /* ---------- Mobil och platta < 900 ---------- */
 @media (max-width: 899.98px) {
   .slogan {
@@ -296,7 +289,6 @@
 
   /* Hemtexten radbryts smalare */
   .hemtxt {
-    display: inline-block;
     max-width: 10.5em;
   }
 }

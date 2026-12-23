@@ -57,8 +57,3 @@ img {
   white-space: nowrap;
   border: 0;
 }
-
-/* Radbrytning som bara används på mobil (se responsive.css) */
-br.mbr {
-  display: none;
-}
