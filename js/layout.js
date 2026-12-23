@@ -179,6 +179,7 @@ export function applyDesktop() {
   anchorAkut();
 }
 
+const LOW_AKUT_W = 900; // liggande mobil (700–899 px): olyckskortets bredd
 const UTLAND_RIGHT = 2483; // platta: Utland-kortets högerkant (före vägen)
 
 /** Platta 700–899: hero-texten och Fordon-kortet börjar i innehållets vänsterkant. */
@@ -190,6 +191,10 @@ export function applyTablet() {
   const left = contentLeft();
   if (left == null) return;
   // Utland: högerkanten före vägen ned från Hem; vänsterkanten tidigast i innehållets kant
+  // liggande mobil: olyckskortet från innehållets vänsterkant, brett nog att bli lågt
+  if (isLow()) {
+    placeCard('c-akut', { x: Math.round(screenToWorldX(4200, left, z)), w: LOW_AKUT_W });
+  }
   const utlandX = Math.max(UTLAND_RIGHT - 590, Math.round(screenToWorldX(homeCamX(), left, z)));
   placeCard('c-utland', { x: utlandX, w: UTLAND_RIGHT - utlandX });
   // Fordon-kortet breddas fram till vägen (x ≈ 1940) så att galleriets bildtexter får plats
@@ -217,13 +222,19 @@ export function centerOm() {
   CARDS['c-om'][3] = h;
 }
 
-/** Desktop/laptop: olyckskortets nederkant står vid y=3878 (ovanför vägen). */
+/** Liggande mobil: från vägens mitt vid olyckan upp till kortet (plats för högsta pratbubblan). */
+const LOW_AKUT_LIFT = IS_MOBILE ? 220 : 302;
+
+/**
+ * Olyckskortets nederkant står ovanför vägen: vid y=3878 på desktop/laptop, strax ovanför
+ * pratbubblan på liggande mobil. Övriga mobiler och plattor har fast överkant.
+ */
 function anchorAkut() {
-  if (isCompact()) return;
+  if (isCompact() && !isLow()) return;
   const el = byId('c-akut');
   const h = el.offsetHeight;
   if (!h) return;
-  const y = 3878 - h;
+  const y = isLow() ? Y(4000) - LOW_AKUT_LIFT - h : 3878 - h;
   el.style.top = y + 'px';
   CARDS['c-akut'][1] = y;
   CARDS['c-akut'][3] = h;
