@@ -8,6 +8,7 @@ import {
   MOBILE_AKUT_X,
   MOBILE_TJANSTER_X,
   OFFICE,
+  ROAD_W,
   WORLD_W,
   WORLD_H,
   Y,
@@ -226,7 +227,8 @@ export function camTarget(p) {
     const halfW = Math.max(0, (v.vw / 2 - 70) / bz);
     const lx = lockedX(lock, p);
     const tx = isMobile() ? lx : clamp(lx, p.x - halfW, p.x + halfW);
-    return [tx, scrollTargetY(v, bz, p, rects), bz];
+    const ty = scrollTargetY(v, bz, p, rects);
+    return state.parkAnim ? [tx, ty, bz] : [...keepCarInView(v, tx, ty, p, bz), bz];
   }
 
   if (state.mode === 'drive' && state.hLock) {
@@ -268,6 +270,37 @@ function clampCam(v, tx, ty, p) {
   if (p.y - ty > down) ty = p.y - down;
   if (ty - p.y > up) ty = p.y + up;
   return clampToWorld(v, tx, ty);
+}
+
+/** Bilens halva längd och bredd i världen (skalar med vägen). */
+const CAR_HALF_L = ROAD_W * 0.42;
+const CAR_HALF_W = ROAD_W * 0.22;
+
+/**
+ * Kamerapunkten (x, y) flyttad så lite som krävs för att hela bilen ska synas under
+ * sidhuvudet. Går före kortens lägen: bilen ska alltid vara i bild.
+ */
+function keepCarInView(v, x, y, p, z) {
+  const a = toRad(p.ang);
+  const cos = Math.abs(Math.cos(a));
+  const sin = Math.abs(Math.sin(a));
+  const hx = (cos * CAR_HALF_L + sin * CAR_HALF_W) * z + 4;
+  const hy = (sin * CAR_HALF_L + cos * CAR_HALF_W) * z + 8;
+  const halfW = Math.max(0, v.vw / 2 - hx) / z;
+  const up = Math.max(0, v.ay - HEADER_H - hy) / z;
+  const down = Math.max(0, v.vh - v.ay - hy) / z;
+  return [clamp(x, p.x - halfW, p.x + halfW), clamp(y, p.y - down, p.y + up)];
+}
+
+/**
+ * Kameran glider mjukt efter målet och kan därför släpa efter bilen vid snabb scroll:
+ * håll bilen i bild även då. Gäller inte parkeringen eller när en skylt har fokus.
+ */
+export function holdCarInView(p) {
+  if (state.parkAnim || state.signFocus || (state.mode !== 'scroll' && state.mode !== 'drive'))
+    return;
+  const cam = state.cam;
+  [cam.x, cam.y] = keepCarInView(viewport(), cam.x, cam.y, p, state.zoom);
 }
 
 /** Flyttar och skalar världen så att state.cam hamnar i skärmens fokuspunkt. */

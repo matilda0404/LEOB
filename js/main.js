@@ -39,7 +39,14 @@ import { alignLot } from './parkingLot.js';
 import { initWorldSize, drawWorld } from './world.js';
 import { initScene } from './scene.js';
 import { placeVehicle, renderCar, stepHeading } from './car.js';
-import { applyCam, camTarget, nodeNow, viewport, updateWorldSharpness } from './camera.js';
+import {
+  applyCam,
+  camTarget,
+  holdCarInView,
+  nodeNow,
+  viewport,
+  updateWorldSharpness,
+} from './camera.js';
 import { onStop, focusStopHeading, setCurrentPage } from './stops.js';
 import { PAGES, pageUrl, pageFromLocation } from './pages.js';
 import {
@@ -389,6 +396,7 @@ function loop(t) {
   cam.y += (ty - cam.y) * k;
   if (Math.abs(tx - cam.x) < 0.05) cam.x = tx;
   if (Math.abs(ty - cam.y) < 0.05) cam.y = ty;
+  holdCarInView(p);
   applyCam();
   updateWorldSharpness();
 
