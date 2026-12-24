@@ -3,7 +3,7 @@
  * var bilen är och startar olycksscenen första gången.
  */
 import { $, $$ } from './util.js';
-import { HEADER_H, isCompact } from './config.js';
+import { HEADER_H, isCompact, viewHeight } from './config.js';
 import { playSceneOnce } from './scene.js';
 import { CHOICES, signButtons, setSignClass } from './signs.js';
 import { PAGES, pageUrl } from './pages.js';
@@ -82,8 +82,10 @@ function updateLit() {
 const visibility = new IntersectionObserver(
   (entries) => {
     for (const entry of entries) {
-      const shown = entry.intersectionRect.height;
-      const needed = Math.min(entry.boundingClientRect.height, entry.rootBounds.height) * 0.6;
+      // räknas själv: i en inbäddad sida (iframe) är entry.rootBounds null och rootMargin gäller inte
+      const box = entry.boundingClientRect;
+      const shown = Math.min(box.bottom, viewHeight()) - Math.max(box.top, HEADER_H);
+      const needed = Math.min(box.height, viewHeight() - HEADER_H) * 0.6;
       if (entry.isIntersecting && shown >= needed) inView.add(entry.target);
       else inView.delete(entry.target);
     }

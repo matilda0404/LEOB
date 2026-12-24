@@ -6,6 +6,9 @@ const VIEWPORTS = [
   { width: 667, height: 375 },
   { width: 844, height: 390 },
   { width: 896, height: 414 },
+  { width: 844, height: 320 }, // Safari med verktygsfält
+  { width: 932, height: 430 }, // stora telefoner
+  { width: 956, height: 370 },
 ];
 
 for (const viewport of VIEWPORTS) {

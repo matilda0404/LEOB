@@ -19,6 +19,8 @@ Layoutlogiken skiljer sig i både CSS och JS och måste hållas i synk:
 | Laptop  | `900–1199` |
 | Desktop | `>= 1200`  |
 
+Stora telefoner på tvären (900–999 px breda, högst 500 px höga) räknas som liggande mobil (`isLow` i `js/config.js`), inte som laptop.
+
 ## Filstruktur
 
 ```

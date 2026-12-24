@@ -25,16 +25,19 @@ export const viewHeight = () => viewSize.h;
 
 /*
  * Brytpunkter: mobil < 700, platta 700–899, laptop 900–1199, desktop >= 1200.
+ * Stora telefoner på tvären (900–999 px breda, högst 500 px höga) räknas som liggande mobil.
  * Avläses med exakt samma mediafrågor som i CSS (responsive.css). innerWidth är ett
  * heltal, men fönstret kan vara t.ex. 899,2 px brett vid webbläsarzoom – då måste JS och
  * CSS ändå hamna i samma läge. Att läsa .matches tvingar inte fram layout.
  */
 const MQ_MOBILE = matchMedia('(max-width: 699.98px)');
-const MQ_COMPACT = matchMedia('(max-width: 899.98px)');
+const MQ_COMPACT = matchMedia(
+  '(max-width: 899.98px), (max-width: 999.98px) and (max-height: 500px) and (orientation: landscape)',
+);
 const MQ_DESKTOP = matchMedia('(min-width: 1200px)');
 /* Liggande mobil: för låg för kontaktkortet ovanpå kontoret (samma mediafråga i components.css) */
 const MQ_LOW = matchMedia(
-  '(max-width: 899.98px) and (max-height: 500px) and (orientation: landscape)',
+  '(max-width: 999.98px) and (max-height: 500px) and (orientation: landscape)',
 );
 export const isMobile = () => MQ_MOBILE.matches;
 export const isLow = () => MQ_LOW.matches;

@@ -459,7 +459,7 @@
   margin-bottom: 0;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1000px), (min-width: 900px) and (min-height: 500.02px) {
   #c-kontakt .kintro p {
     font-size: calc(17px / var(--z, 0.8));
   }
@@ -621,7 +621,8 @@ form.kform textarea {
   grid-row: 1;
 }
 
-@media (max-width: 899.98px) {
+@media (max-width: 899.98px),
+  (max-width: 999.98px) and (max-height: 500px) and (orientation: landscape) {
   #c-kontakt .kpeople {
     display: block;
   }
@@ -694,7 +695,7 @@ form.kform textarea {
 }
 
 /* Liggande mobil: tätare olyckskort så att det ryms mellan menyn och pratbubblan */
-@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 999.98px) and (max-height: 500px) and (orientation: landscape) {
   #c-akut {
     padding: calc(8px / var(--z, 0.8)) calc(12px / var(--z, 0.8));
   }
@@ -715,7 +716,7 @@ form.kform textarea {
 
 /* Liggande mobil: kortet i två spalter så att det ryms mellan menyn och vägen
    (samma mediafråga som isLow i config.js) */
-@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 999.98px) and (max-height: 500px) and (orientation: landscape) {
   #c-kontakt {
     display: grid;
     grid-template-columns: 1fr calc(224px / var(--z, 0.8));
@@ -751,6 +752,13 @@ form.kform textarea {
 
   #c-kontakt .kpeople li {
     padding: calc(5px / var(--z, 0.8)) 0;
+  }
+}
+
+/* Mycket låg skärm (Safari med verktygsfält): utan etiketten får rubriken plats under menyn */
+@media (max-width: 999.98px) and (max-height: 345px) and (orientation: landscape) {
+  #c-kontakt .eyebrow {
+    display: none;
   }
 }
 

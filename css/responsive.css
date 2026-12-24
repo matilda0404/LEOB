@@ -24,7 +24,8 @@
 }
 
 /* ---------- Laptop 900–1199: innehållsbredd 850 px ---------- */
-@media (min-width: 900px) and (max-width: 1199.98px) {
+@media (min-width: 1000px) and (max-width: 1199.98px),
+  (min-width: 900px) and (max-width: 1199.98px) and (min-height: 500.02px) {
   .slogan {
     font-size: calc(29px / var(--z, 0.8));
   }
@@ -47,7 +48,8 @@
 }
 
 /* ---------- Mobil och platta < 900 ---------- */
-@media (max-width: 899.98px) {
+@media (max-width: 899.98px),
+  (max-width: 999.98px) and (max-height: 500px) and (orientation: landscape) {
   .slogan {
     font-size: calc(20px / var(--z, 0.8));
   }
@@ -121,7 +123,8 @@
 }
 
 /* ---------- Platta 700–899: hela menyn behålls, innehållsbredd 650 px ---------- */
-@media (min-width: 700px) and (max-width: 899.98px) {
+@media (min-width: 700px) and (max-width: 899.98px),
+  (min-width: 700px) and (max-width: 999.98px) and (max-height: 500px) and (orientation: landscape) {
   header.top {
     padding: 0 calc((100vw - 650px) / 2);
   }
@@ -296,7 +299,8 @@
 
 /* ---------- Låga laptop-/desktopskärmar: minikartan uppe till höger (nere i hörnet täcker
    den skyltarna vid rondellerna). Linjerar mot innehållets högerkant. ---------- */
-@media (min-width: 900px) and (max-height: 640px) {
+@media (min-width: 1000px) and (max-height: 640px),
+  (min-width: 900px) and (min-height: 500.02px) and (max-height: 640px) {
   #minimap {
     top: 74px;
     right: calc((100vw - 850px) / 2);
@@ -323,7 +327,7 @@
 }
 
 /* Liggande mobil: minikartan i skärmens högerkant så att den inte täcker korten */
-@media (max-width: 899.98px) and (max-height: 500px) and (orientation: landscape) {
+@media (max-width: 999.98px) and (max-height: 500px) and (orientation: landscape) {
   #minimap {
     right: 16px;
   }
