@@ -6,6 +6,9 @@ const VIEWPORTS = [
   { width: 667, height: 375 },
   { width: 844, height: 390 },
   { width: 896, height: 414 },
+  { width: 734, height: 283 }, // iPhone i Safari med adressfält och flikrad
+  { width: 667, height: 300 },
+  { width: 932, height: 430 },
 ];
 
 for (const viewport of VIEWPORTS) {
@@ -34,10 +37,12 @@ for (const viewport of VIEWPORTS) {
       });
       expect(covered).toBe(false);
 
-      // sista (högsta) pratbubblan hamnar under kortet
+      // sista (största) pratbubblan täcker varken kortet eller minikartan
       await expect(page.locator('#bubBtn')).toBeVisible({ timeout: 40_000 });
       const bubble = await box('#bubP');
-      expect(bubble.y).toBeGreaterThanOrEqual(card.y + card.height);
+      expect(bubble.x).toBeGreaterThanOrEqual(card.x + card.width);
+      expect(bubble.x + bubble.width).toBeLessThanOrEqual(map.x);
+      expect(car.y + car.height).toBeLessThanOrEqual(viewport.height);
     });
   });
 }

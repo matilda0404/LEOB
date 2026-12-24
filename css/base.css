@@ -6,6 +6,12 @@
   box-sizing: border-box;
 }
 
+/* Safari på iPhone ändrar annars själv textstorleken i breda stycken på liggande skärm */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 /* Sidan scrollar aldrig – all rörelse sker i världen (#world) */
 html,
 body {

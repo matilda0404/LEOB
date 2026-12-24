@@ -7,6 +7,8 @@ const VIEWPORTS = [
   { width: 844, height: 390 },
   { width: 896, height: 414 },
   { width: 844, height: 320 }, // Safari med verktygsfält
+  { width: 734, height: 283 }, // iPhone i Safari med adressfält och flikrad
+  { width: 667, height: 300 },
   { width: 932, height: 430 }, // stora telefoner
   { width: 956, height: 370 },
 ];

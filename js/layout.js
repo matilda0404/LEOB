@@ -19,11 +19,12 @@ import {
   isDesktop,
   isLaptop,
   isLow,
+  isVeryLow,
   isMobile,
   officeWindows,
   screenToWorldX,
 } from './config.js';
-import { $$, byId, contentLeft, contentRight } from './util.js';
+import { $$, byId, clamp, contentLeft, contentRight } from './util.js';
 import { state, officeY } from './state.js';
 import { CHOICES, signButtons, SIGN_SCALE } from './signs.js';
 
@@ -181,7 +182,6 @@ export function applyDesktop() {
   anchorAkut();
 }
 
-const LOW_AKUT_W = 900; // liggande mobil (700–899 px): olyckskortets bredd
 const UTLAND_RIGHT = 2483; // platta: Utland-kortets högerkant (före vägen)
 
 /** Platta 700–899: hero-texten och Fordon-kortet börjar i innehållets vänsterkant. */
@@ -193,10 +193,7 @@ export function applyTablet() {
   const left = contentLeft();
   if (left == null) return;
   // Utland: högerkanten före vägen ned från Hem; vänsterkanten tidigast i innehållets kant
-  // liggande mobil: olyckskortet från innehållets vänsterkant, brett nog att bli lågt
-  if (isLow()) {
-    placeCard('c-akut', { x: Math.round(screenToWorldX(4200, left, z)), w: LOW_AKUT_W });
-  }
+  if (isLow()) placeLowAkut();
   const utlandX = Math.max(UTLAND_RIGHT - 590, Math.round(screenToWorldX(homeCamX(), left, z)));
   placeCard('c-utland', { x: utlandX, w: UTLAND_RIGHT - utlandX });
   // Fordon-kortet breddas fram till vägen (x ≈ 1940) så att galleriets bildtexter får plats
@@ -204,11 +201,32 @@ export function applyTablet() {
   placeCard('c-fordon', { x: fordonX, w: Math.min(780, 1880 - fordonX) });
 }
 
+/*
+ * Liggande mobil: olyckskortet står till vänster om pratbubblan, strax ovanför vägen, så att
+ * kortet, bubblan och bilen ryms även när webbläsarens fält gör skärmen mycket låg.
+ */
+const LOW_AKUT = { right: IS_MOBILE ? 3705 : 3810, w: 900, bubbleW: 330 };
+const LOW_MAP_SPACE = 92; // minikartan och luft i skärmens högerkant (px)
+
+/** Olyckskortets vänsterkant på skärmen (vid logotypen, eller längre åt vänster på smala skärmar). */
+const lowAkutLeft = () => Math.min(contentLeft() ?? 16, 16 + Math.max(0, innerWidth - 640));
+
+function placeLowAkut() {
+  const room = (innerWidth - LOW_MAP_SPACE - lowAkutLeft()) / baseZoom() - LOW_AKUT.bubbleW;
+  const w = Math.round(Math.min(LOW_AKUT.w, room));
+  placeCard('c-akut', { x: LOW_AKUT.right - w, w });
+}
+
+/** Liggande mobil: kamerans x vid olyckan. */
+export const lowAkutLock = () => CARDS['c-akut'][0] + (innerWidth / 2 - lowAkutLeft()) / baseZoom();
+
 /** Under 1200 px: Om-kortets högerkant linjerar mot menyns högerkant. */
 export function applyOm() {
   if (isDesktop()) return;
-  const right = contentRight();
+  let right = contentRight();
   if (right == null) return;
+  // liggande mobil: kortet slutar före minikartan
+  if (isLow()) right = Math.min(right, innerWidth - LOW_MAP_SPACE);
   const x = screenToWorldX(homeCamX(), right, baseZoom()) - CARDS['c-om'][2];
   placeCard('c-om', { x: Math.round(x) });
 }
@@ -224,12 +242,12 @@ export function centerOm() {
   CARDS['c-om'][3] = h;
 }
 
-/** Liggande mobil: från vägens mitt vid olyckan upp till kortet (plats för högsta pratbubblan). */
-const LOW_AKUT_LIFT = IS_MOBILE ? 220 : 302;
+/** Liggande mobil: från vägens mitt vid olyckan upp till kortet (förbi vägräcket). */
+const LOW_AKUT_LIFT = IS_MOBILE ? 60 : 84;
 
 /**
  * Olyckskortets nederkant står ovanför vägen: vid y=3878 på desktop/laptop, strax ovanför
- * pratbubblan på liggande mobil. Övriga mobiler och plattor har fast överkant.
+ * vägräcket på liggande mobil. Övriga mobiler och plattor har fast överkant.
  */
 function anchorAkut() {
   if (isCompact() && !isLow()) return;
@@ -271,7 +289,15 @@ const OFFICE_H = 250; // byggnadens höjd (proportionerna behålls)
 const DESKTOP_OFFICE_Y = 1000; // byggnadens överkant på laptop/desktop (gården slutar ovanför vägen)
 const TABLET_CONTACT_BOTTOM = 1305; // kontaktkortets nederkant på platta, strax ovanför vägräcket
 /** Liggande mobil: kontaktkortets plats i världen (slutar CONTACT_GAP före kontoret). */
-const LOW_KONTAKT = { x: 3030, w: 1050, mobileBottom: 1350 };
+const LOW_KONTAKT = { right: 4080, w: 1050, wideW: 1300, mobileBottom: 1350 };
+
+/** Mycket låg skärm: kortet blir bredare, och därmed lägre, så långt minikartan tillåter. */
+function lowKontaktW() {
+  if (!isVeryLow()) return LOW_KONTAKT.w;
+  const left = Math.min(contentLeft() ?? 16, 16);
+  const room = Math.round((innerWidth - LOW_MAP_SPACE - left) / baseZoom());
+  return clamp(room, LOW_KONTAKT.w, LOW_KONTAKT.wideW);
+}
 const LAPTOP_KONTAKT_LOCK = 4100; // kamerans x vid Kontakt på laptop (camera.js)
 
 /** Sätter linjerna till personkorten (ritas i världens SVG, se world.js). */
@@ -337,7 +363,8 @@ export function layoutPeople() {
     if (!isMobile() || isLow()) setPeopleLines('');
     // liggande mobil: brett kort i två spalter till vänster om kontoret, strax ovanför vägen
     if (isLow() && contact) {
-      placeCard('c-kontakt', { x: LOW_KONTAKT.x, w: LOW_KONTAKT.w });
+      const w = lowKontaktW();
+      placeCard('c-kontakt', { x: LOW_KONTAKT.right - w, w });
       const bottom = isMobile() ? LOW_KONTAKT.mobileBottom : TABLET_CONTACT_BOTTOM;
       const top = Math.round(bottom - contact.offsetHeight);
       placeCard('c-kontakt', { y: top });
@@ -415,8 +442,9 @@ export const mobileKontaktLock = () =>
     vänster som krävs för att det ska sluta före minikartan (92 px från högerkanten). */
 export function lowKontaktLock() {
   const z = baseZoom();
-  const left = Math.min(contentLeft() ?? 16, innerWidth - 92 - LOW_KONTAKT.w * z);
-  return LOW_KONTAKT.x + (innerWidth / 2 - left) / z;
+  const w = lowKontaktW();
+  const left = Math.min(contentLeft() ?? 16, innerWidth - LOW_MAP_SPACE - w * z);
+  return LOW_KONTAKT.right - w + (innerWidth / 2 - left) / z;
 }
 
 /* Mobil: kontaktkortet i full bredd, personkorten i rad under det och sedan kontoret (skärm-px). */
@@ -459,7 +487,8 @@ export function alignMobile() {
   // olyckskortet går ut till menyns högerkant; tjänstekortet slutar före vägen (x=4300)
   const rightWorld = screenToWorldX(MOBILE_TJANSTER_X, contentRight() ?? innerWidth - 16, z);
   const leftWorld = alignX(MOBILE_TJANSTER_X);
-  placeCard('c-akut', { w: Math.round(rightWorld - leftWorld) });
+  if (isLow()) placeLowAkut();
+  else placeCard('c-akut', { w: Math.round(rightWorld - leftWorld) });
   placeCard('c-tjanster', { x: leftWorld, y: Y(4380), w: Math.round(4300 - 75 - leftWorld) });
 
   // kontaktkortet i innehållets fulla bredd

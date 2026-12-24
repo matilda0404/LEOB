@@ -63,6 +63,10 @@ export const START_BREAKPOINT = breakpoint();
 const MQ_REDUCE = matchMedia('(prefers-reduced-motion: reduce)');
 export const reduceMotion = () => MQ_REDUCE.matches;
 
+/** Mycket låg liggande mobil (Safari med adressfält och flikrad); samma gräns i components.css. */
+const MQ_VERY_LOW = matchMedia('(max-height: 345px)');
+export const isVeryLow = () => isLow() && MQ_VERY_LOW.matches;
+
 /** Höjden på den fasta sidhuvudsraden (px). */
 export const HEADER_H = 66;
 

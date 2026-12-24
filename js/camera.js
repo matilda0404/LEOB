@@ -26,7 +26,14 @@ import { byId, clamp, toRad } from './util.js';
 import { routes, stopAt } from './routes.js';
 import { pose } from './car.js';
 import { CHOICES } from './signs.js';
-import { CARDS, desktopLock, lowKontaktLock, mobileHome, mobileKontaktLock } from './layout.js';
+import {
+  CARDS,
+  desktopLock,
+  lowAkutLock,
+  lowKontaktLock,
+  mobileHome,
+  mobileKontaktLock,
+} from './layout.js';
 import { LOT } from './parkingLot.js';
 import { SCENE } from './scene.js';
 import { state, officeY } from './state.js';
@@ -130,6 +137,7 @@ function lockPositions() {
       home,
       hero,
       fordon: 1700,
+      akut: isLow() ? lowAkutLock() : null,
       tjanster: isMobile() ? MOBILE_TJANSTER_X : 4200,
       kontakt: isLow() ? lowKontaktLock() : isMobile() ? mobileKontaktLock() : 4016,
     };
@@ -154,6 +162,11 @@ function lockedX(lock, p) {
   if (p.x >= 3112 && p.y < 2500) return lock.kontakt;
   if (p.y < Y(3975) && p.x < 3112) return homeLockX(lock, p);
   if (p.x < 2780) return lock.fordon;
+  if (isLow()) {
+    // från olyckan (kortet bredvid pratbubblan) mjukt över till Tjänster ned genom svängen
+    const down = clamp((p.y - Y(4060)) / 340, 0, 1);
+    return lock.akut + (lock.tjanster - lock.akut) * down;
+  }
   if (isMobile()) return p.x < 4150 && p.y < Y(4100) ? MOBILE_AKUT_X : MOBILE_TJANSTER_X;
   return lock.tjanster;
 }
