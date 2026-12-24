@@ -546,8 +546,8 @@ form.kform textarea {
 .wcard.pcard strong,
 #c-kontakt .kpeople strong {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: calc(16px / var(--z, 0.8));
+  font-weight: 400;
+  font-size: calc(14px / var(--z, 0.8));
   line-height: 1.15;
   color: var(--color-heading);
 }
