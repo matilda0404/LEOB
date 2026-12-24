@@ -281,9 +281,37 @@ function setPeopleLines(d) {
   if (path) path.setAttribute('d', d);
 }
 
+/** Ställer personkorten i rad från x, lika höga och med nederkanten på bottom. Ger överkanten. */
+function placePeople(cards, x, w, gap, bottom) {
+  cards.forEach((card, i) => {
+    card.style.width = w + 'px';
+    card.style.left = x + i * (w + gap) + 'px';
+    card.style.minHeight = '0px';
+  });
+  const h = Math.max(...cards.map((card) => card.offsetHeight));
+  const top = Math.round(bottom - h);
+  cards.forEach((card) => {
+    card.style.minHeight = h + 'px';
+    card.style.top = top + 'px';
+  });
+  return top;
+}
+
+/** Linjer från korten (första kortets mitt, sedan var step:e px) till personernas fönster. */
+function peopleLines(firstCenter, step, bottom, roofY) {
+  const windows = officeWindows();
+  const jogY = (bottom + roofY) / 2;
+  const windowTop = roofY + OFFICE_H * 0.55 + 18;
+  return OFFICE_LIT_WINDOWS.map(
+    (win, k) =>
+      `M${firstCenter + k * step} ${bottom + 3}V${jogY}H${windows.center(win)}V${windowTop}`,
+  ).join(' ');
+}
+
 /**
  * Kontoret, kontaktkortet och personkorten (.pcard).
- * Mobil/platta: personerna står som en lista i kontaktkortet och personkorten visas inte.
+ * Mobil: personkorten står i rad mellan kontaktkortet och kontoret (alignKontakt).
+ * Platta och liggande mobil: personerna står som en lista i kontaktkortet i stället.
  * Laptop/desktop: tre personkort i rad ovanpå kontoret, från byggnadens vänsterkant till
  * innehållets högerkant; kontaktkortet står till vänster med överkanten i höjd med dem.
  * @returns {boolean} true om kontorets y ändrades (världen behöver ritas om)
@@ -297,7 +325,7 @@ export function layoutPeople() {
 
   if (isCompact()) {
     state.peopleTop = null;
-    setPeopleLines('');
+    if (!isMobile() || isLow()) setPeopleLines('');
     // liggande mobil: brett kort i två spalter till vänster om kontoret, strax ovanför vägen
     if (isLow() && contact) {
       placeCard('c-kontakt', { x: LOW_KONTAKT.x, w: LOW_KONTAKT.w });
@@ -328,18 +356,8 @@ export function layoutPeople() {
     const contentEdge = right == null ? Infinity : screenToWorldX(lock, right, baseZoom());
     const rowRight = Math.min(OFFICE.x + OFFICE.w, contentEdge);
     const w = (rowRight - OFFICE.x - 2 * PEOPLE_GAP) / 3;
-    cards.forEach((card, i) => {
-      card.style.width = w + 'px';
-      card.style.left = OFFICE.x + i * (w + PEOPLE_GAP) + 'px';
-      card.style.minHeight = '0px';
-    });
-    const h = Math.max(...cards.map((card) => card.offsetHeight));
     const bottom = officeY - PEOPLE_LIFT;
-    const top = Math.round(bottom - h);
-    cards.forEach((card) => {
-      card.style.minHeight = h + 'px';
-      card.style.top = top + 'px';
-    });
+    const top = placePeople(cards, OFFICE.x, w, PEOPLE_GAP, bottom);
     state.peopleTop = top;
     placeCard('c-kontakt', {
       x: Math.round(OFFICE.x - CONTACT_GAP - contact.offsetWidth),
@@ -347,15 +365,7 @@ export function layoutPeople() {
     });
 
     // linjer: från kortets mitt ned, i sidled ovanför taket och sedan ned till fönstrets överkant
-    const windows = officeWindows();
-    const jogY = officeY - PEOPLE_LIFT / 2;
-    const windowTop = officeY + OFFICE_H * 0.55 + 18;
-    let d = '';
-    OFFICE_LIT_WINDOWS.forEach((win, k) => {
-      const cardCenter = OFFICE.x + k * (w + PEOPLE_GAP) + w / 2;
-      d += `M${cardCenter} ${bottom + 3}V${jogY}H${windows.center(win)}V${windowTop} `;
-    });
-    setPeopleLines(d.trim());
+    setPeopleLines(peopleLines(OFFICE.x + w / 2, w + PEOPLE_GAP, bottom, officeY));
   }
 
   const officeMoved = state.officeY !== officeY || state.officeYardY !== yardY;
@@ -401,13 +411,22 @@ export function lowKontaktLock() {
   return LOW_KONTAKT.x + (innerWidth / 2 - left) / z;
 }
 
-/** Mobil: kontaktkortet står i full bredd ovanpå kontoret, linjerat med det i vänsterkant. */
-const KONTAKT_LIFT = 40; // mellan kortets nederkant och byggnadens tak
+/* Mobil: kontaktkortet i full bredd, personkorten i rad under det och sedan kontoret (skärm-px). */
+const MOBILE_PEOPLE_GAP = 8; // mellan personkorten
+const MOBILE_KONTAKT_GAP = 12; // mellan kontaktkortet och personkorten
+const MOBILE_PEOPLE_LIFT = 26; // från personkorten ned till byggnadens tak, plats för linjerna
 
 function alignKontakt() {
   const el = byId('c-kontakt');
   if (!el || !el.offsetHeight || isLow()) return;
-  placeCard('c-kontakt', { y: Math.round(officeY() - KONTAKT_LIFT - el.offsetHeight) });
+  const z = baseZoom();
+  const [x, , width] = CARDS['c-kontakt'];
+  const gap = MOBILE_PEOPLE_GAP / z;
+  const w = (width - 2 * gap) / 3;
+  const bottom = Math.round(officeY() - MOBILE_PEOPLE_LIFT / z);
+  const top = placePeople($$('.pcard'), x, w, gap, bottom);
+  setPeopleLines(peopleLines(x + w / 2, w + gap, bottom, officeY()));
+  placeCard('c-kontakt', { y: Math.round(top - MOBILE_KONTAKT_GAP / z - el.offsetHeight) });
 }
 
 export function alignMobile() {

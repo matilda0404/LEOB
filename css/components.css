@@ -459,6 +459,12 @@
   margin-bottom: 0;
 }
 
+@media (min-width: 900px) {
+  #c-kontakt .kintro p {
+    font-size: calc(17px / var(--z, 0.8));
+  }
+}
+
 /* Kontaktformuläret (dolt tills det kopplas in) */
 form.kform {
   display: grid;
@@ -548,42 +554,45 @@ form.kform textarea {
 
 .wcard.pcard span,
 #c-kontakt .kpeople span {
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-body);
-  font-size: calc(13.5px / var(--z, 0.8));
-  line-height: 1.3;
+  font-family: var(--font-display);
+  font-size: calc(14px / var(--z, 0.8));
+  line-height: 1.25;
   color: var(--color-label);
+}
+
+/* andra halvan av en lång titel – får inte plats i mobilens smala kort */
+.pcard i,
+.kpeople i {
+  font-style: normal;
 }
 
 .wcard.pcard a,
 #c-kontakt .kpeople a {
   align-self: end;
   font-family: var(--font-display);
-  font-weight: 400;
-  font-size: calc(17px / var(--z, 0.8));
+  font-weight: 500;
+  font-size: calc(18px / var(--z, 0.8));
   line-height: 1.2;
   white-space: nowrap;
   color: var(--color-accent);
-  /* understrukna från början så att det syns att numren går att ringa */
-  text-decoration: underline;
-  text-decoration-thickness: 0.07em;
-  text-underline-offset: 0.2em;
+  text-decoration: none;
 }
 
 .wcard.pcard a:hover,
 .wcard.pcard a:focus-visible,
 #c-kontakt .kpeople a:hover,
 #c-kontakt .kpeople a:focus-visible {
-  text-decoration-thickness: 0.12em;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
 }
 
-/* Mobil/platta: personerna som en lista i kontaktkortet (personkorten visas inte) */
+/* Platta och liggande mobil: personerna som en lista i kontaktkortet (personkorten visas inte) */
 #c-kontakt .kpeople {
   display: none;
   margin: calc(12px / var(--z, 0.8)) 0 0;
   padding: 0;
   list-style: none;
-  border-top: calc(1px / var(--z, 0.8)) solid rgba(150, 173, 197, 0.25);
 }
 
 /* namn och nummer på samma rad, rollen under */
@@ -594,7 +603,6 @@ form.kform textarea {
   column-gap: calc(10px / var(--z, 0.8));
   row-gap: calc(1px / var(--z, 0.8));
   padding: calc(7px / var(--z, 0.8)) 0;
-  border-bottom: calc(1px / var(--z, 0.8)) solid rgba(150, 173, 197, 0.25);
 }
 
 #c-kontakt .kpeople span {
@@ -619,6 +627,43 @@ form.kform textarea {
 
   .wcard.pcard {
     display: none;
+  }
+}
+
+/* Mobil: ett litet kort per person mellan kontaktkortet och kontoret (alignKontakt i layout.js) */
+@media (max-width: 699.98px) {
+  #c-kontakt .kpeople {
+    display: none;
+  }
+
+  #c-kontakt h2 {
+    font-size: calc(22px / var(--z, 0.8));
+  }
+
+  .wcard.pcard {
+    display: grid;
+    padding: calc(11px / var(--z, 0.8)) calc(4px / var(--z, 0.8)) calc(12px / var(--z, 0.8))
+      calc(9px / var(--z, 0.8));
+    border-radius: calc(12px / var(--z, 0.8));
+  }
+
+  /* för- och efternamn på var sin rad */
+  .wcard.pcard strong {
+    width: min-content;
+  }
+
+  /* smala telefoner: titeln och numret krymper så att de ryms på en rad */
+  .wcard.pcard span,
+  .wcard.pcard a {
+    font-size: calc(min(14px, 3.7vw) / var(--z, 0.8));
+  }
+
+  .pcard i {
+    display: none;
+  }
+
+  .wcard.pcard a {
+    margin-top: calc(8px / var(--z, 0.8));
   }
 }
 
@@ -653,6 +698,10 @@ form.kform textarea {
     padding: calc(8px / var(--z, 0.8)) calc(12px / var(--z, 0.8));
   }
 
+  .wcard.pcard {
+    display: none;
+  }
+
   /* det breda kortet når annars in i Hem-vyns högerkant (opacity: läsbart för skärmläsare) */
   #c-kontakt:not(.lit) {
     opacity: 0;
@@ -665,16 +714,17 @@ form.kform textarea {
   }
 
   #c-kontakt .kpeople {
+    display: block;
     margin-top: 0;
-    border-top: 0;
+  }
+
+  /* namn och nummer på samma rad i den smala spalten */
+  #c-kontakt .kpeople a {
+    font-size: calc(16px / var(--z, 0.8));
   }
 
   #c-kontakt .kpeople li {
     padding: calc(5px / var(--z, 0.8)) 0;
-  }
-
-  #c-kontakt .kpeople li:last-child {
-    border-bottom: 0;
   }
 }
 
@@ -1476,4 +1526,18 @@ header.top nav a::after,
 #c-kontakt .kpeople a::after {
   width: max(100%, calc(44px / var(--z, 0.8)));
   height: max(100%, calc(44px / var(--z, 0.8)));
+}
+
+/* Mobil: hela personkortet går att trycka på för att ringa */
+@media (max-width: 699.98px) {
+  .wcard.pcard a {
+    position: static;
+  }
+
+  .wcard.pcard a::after {
+    inset: 0;
+    width: auto;
+    height: auto;
+    transform: none;
+  }
 }
