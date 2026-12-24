@@ -93,7 +93,7 @@
           "./js/config.js": "./js/config.js?v=9a3584bd1f",
           "./js/driving.js": "./js/driving.js?v=c0a454ea0e",
           "./js/geometry.js": "./js/geometry.js?v=49c52fda89",
-          "./js/layout.js": "./js/layout.js?v=44583c82ee",
+          "./js/layout.js": "./js/layout.js?v=b8525fe78e",
           "./js/lights.js": "./js/lights.js?v=7fd607f278",
           "./js/main.js": "./js/main.js?v=78196831ba",
           "./js/map.js": "./js/map.js?v=1790099f06",
@@ -122,7 +122,7 @@
     <link rel="modulepreload" href="js/state.js?v=652573d8c0" />
     <link rel="modulepreload" href="js/routes.js?v=0a062ba119" />
     <link rel="modulepreload" href="js/signs.js?v=339e57c7ae" />
-    <link rel="modulepreload" href="js/layout.js?v=44583c82ee" />
+    <link rel="modulepreload" href="js/layout.js?v=b8525fe78e" />
     <link rel="modulepreload" href="js/parkingLot.js?v=faa5060f1d" />
     <link rel="modulepreload" href="js/world.js?v=74321780f0" />
     <link rel="modulepreload" href="js/lights.js?v=7fd607f278" />
@@ -144,7 +144,7 @@
     <link rel="stylesheet" href="css/tokens.css?v=71b16488a3" />
     <link rel="stylesheet" href="css/base.css?v=0fa916b68a" />
     <link rel="stylesheet" href="css/layout.css?v=8432738359" />
-    <link rel="stylesheet" href="css/components.css?v=c93e412745" />
+    <link rel="stylesheet" href="css/components.css?v=e488fbf67b" />
     <link rel="stylesheet" href="css/responsive.css?v=1fe487c64f" />
     <!-- utan JS visas kartan direkt (annars döljs den tills JS placerat allt, se layout.css) -->
     <noscript>
@@ -566,6 +566,7 @@
         <!-- Kontakt -->
         <section class="wcard" id="c-kontakt" data-stop="kontakt" aria-labelledby="t-kontakt">
           <div>
+            <span class="eyebrow">Kontakt</span>
             <h2 id="t-kontakt">Kontakta oss</h2>
             <div class="kintro">
               <p>Har ni frågor eller ett projekt på gång? Hör av er så hjälper vi er hela vägen.</p>
@@ -601,15 +602,19 @@
           <!-- Kontaktpersonerna i kortet (platta och liggande mobil); övriga visar personkorten ovanför kontoret -->
           <ul class="kpeople" aria-label="Kontaktpersoner">
             <li>
-              <strong>Niclas Sjöblom</strong><span>VD</span
+              <strong>Niclas Sjöblom</strong
+              ><span><b>VD</b><i> / </i><b>prylbilsförare</b><i> / </i><b>montör</b></span
               ><a href="tel:+46702308344">070-230 83 44</a>
             </li>
             <li>
-              <strong>Björn Sjöblom</strong><span>Ekonomi<i> och koordinering</i></span
+              <strong>Björn Sjöblom</strong
+              ><span
+                ><b>Ekonomi&shy;ansvarig</b><i> / </i><b>arbets&shy;koordinator</b><i> / </i
+                ><b>montör</b></span
               ><a href="tel:+46705086477">070-508 64 77</a>
             </li>
             <li>
-              <strong>Anders Nord</strong><span>Prylbilsförare</span
+              <strong>Anders Nord</strong><span><b>Prylbilsförare</b><i> / </i><b>montör</b></span
               ><a href="tel:+46702108004">070-210 80 04</a>
             </li>
           </ul>
@@ -617,14 +622,19 @@
 
         <!-- Kontaktpersoner ovanför kontoret (mobil och laptop/desktop); linjer går ned till deras fönster -->
         <div class="wcard pcard" data-lit="kontakt kontor">
-          <strong>Niclas Sjöblom</strong><span>VD</span><a href="tel:+46702308344">070-230 83 44</a>
+          <strong>Niclas Sjöblom</strong
+          ><span><b>VD</b><i> / </i><b>prylbilsförare</b><i> / </i><b>montör</b></span
+          ><a href="tel:+46702308344">070-230 83 44</a>
         </div>
         <div class="wcard pcard" data-lit="kontakt kontor">
-          <strong>Björn Sjöblom</strong><span>Ekonomi<i> och koordinering</i></span
+          <strong>Björn Sjöblom</strong
+          ><span
+            ><b>Ekonomi&shy;ansvarig</b><i> / </i><b>arbets&shy;koordinator</b><i> / </i
+            ><b>montör</b></span
           ><a href="tel:+46705086477">070-508 64 77</a>
         </div>
         <div class="wcard pcard" data-lit="kontakt kontor">
-          <strong>Anders Nord</strong><span>Prylbilsförare</span
+          <strong>Anders Nord</strong><span><b>Prylbilsförare</b><i> / </i><b>montör</b></span
           ><a href="tel:+46702108004">070-210 80 04</a>
         </div>
 

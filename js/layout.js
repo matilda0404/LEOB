@@ -281,13 +281,23 @@ function setPeopleLines(d) {
   if (path) path.setAttribute('d', d);
 }
 
-/** Ställer personkorten i rad från x, lika höga och med nederkanten på bottom. Ger överkanten. */
-function placePeople(cards, x, w, gap, bottom) {
+/**
+ * Ställer personkorten i rad från x, lika höga och med nederkanten på bottom, och drar
+ * linjerna till fönstren.
+ * @param {number[]} widths kortens bredder
+ * @returns {number} kortens överkant
+ */
+function placePeople(cards, x, widths, gap, bottom, roofY) {
+  const centers = [];
+  let left = x;
   cards.forEach((card, i) => {
-    card.style.width = w + 'px';
-    card.style.left = x + i * (w + gap) + 'px';
+    card.style.width = widths[i] + 'px';
+    card.style.left = left + 'px';
     card.style.minHeight = '0px';
+    centers.push(left + widths[i] / 2);
+    left += widths[i] + gap;
   });
+  setPeopleLines(peopleLines(centers, bottom, roofY));
   const h = Math.max(...cards.map((card) => card.offsetHeight));
   const top = Math.round(bottom - h);
   cards.forEach((card) => {
@@ -297,14 +307,13 @@ function placePeople(cards, x, w, gap, bottom) {
   return top;
 }
 
-/** Linjer från korten (första kortets mitt, sedan var step:e px) till personernas fönster. */
-function peopleLines(firstCenter, step, bottom, roofY) {
+/** Linjer från kortens mitt till personernas fönster. */
+function peopleLines(centers, bottom, roofY) {
   const windows = officeWindows();
   const jogY = (bottom + roofY) / 2;
   const windowTop = roofY + OFFICE_H * 0.55 + 18;
   return OFFICE_LIT_WINDOWS.map(
-    (win, k) =>
-      `M${firstCenter + k * step} ${bottom + 3}V${jogY}H${windows.center(win)}V${windowTop}`,
+    (win, k) => `M${centers[k]} ${bottom + 3}V${jogY}H${windows.center(win)}V${windowTop}`,
   ).join(' ');
 }
 
@@ -357,7 +366,7 @@ export function layoutPeople() {
     const rowRight = Math.min(OFFICE.x + OFFICE.w, contentEdge);
     const w = (rowRight - OFFICE.x - 2 * PEOPLE_GAP) / 3;
     const bottom = officeY - PEOPLE_LIFT;
-    const top = placePeople(cards, OFFICE.x, w, PEOPLE_GAP, bottom);
+    const top = placePeople(cards, OFFICE.x, [w, w, w], PEOPLE_GAP, bottom, officeY);
     state.peopleTop = top;
     placeCard('c-kontakt', {
       x: Math.round(OFFICE.x - CONTACT_GAP - contact.offsetWidth),
@@ -365,7 +374,6 @@ export function layoutPeople() {
     });
 
     // linjer: från kortets mitt ned, i sidled ovanför taket och sedan ned till fönstrets överkant
-    setPeopleLines(peopleLines(OFFICE.x + w / 2, w + PEOPLE_GAP, bottom, officeY));
   }
 
   const officeMoved = state.officeY !== officeY || state.officeYardY !== yardY;
@@ -413,6 +421,7 @@ export function lowKontaktLock() {
 
 /* Mobil: kontaktkortet i full bredd, personkorten i rad under det och sedan kontoret (skärm-px). */
 const MOBILE_PEOPLE_GAP = 8; // mellan personkorten
+const MOBILE_PEOPLE_SHARE = [32, 36, 32]; // % av bredden; mitten rymmer Arbetskoordinator
 const MOBILE_KONTAKT_GAP = 12; // mellan kontaktkortet och personkorten
 const MOBILE_PEOPLE_LIFT = 26; // från personkorten ned till byggnadens tak, plats för linjerna
 
@@ -422,10 +431,10 @@ function alignKontakt() {
   const z = baseZoom();
   const [x, , width] = CARDS['c-kontakt'];
   const gap = MOBILE_PEOPLE_GAP / z;
-  const w = (width - 2 * gap) / 3;
+  const share = (width - 2 * gap) / 100;
+  const widths = MOBILE_PEOPLE_SHARE.map((part) => part * share);
   const bottom = Math.round(officeY() - MOBILE_PEOPLE_LIFT / z);
-  const top = placePeople($$('.pcard'), x, w, gap, bottom);
-  setPeopleLines(peopleLines(x + w / 2, w + gap, bottom, officeY()));
+  const top = placePeople($$('.pcard'), x, widths, gap, bottom, officeY());
   placeCard('c-kontakt', { y: Math.round(top - MOBILE_KONTAKT_GAP / z - el.offsetHeight) });
 }
 

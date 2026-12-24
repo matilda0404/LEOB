@@ -555,12 +555,18 @@ form.kform textarea {
 .wcard.pcard span,
 #c-kontakt .kpeople span {
   font-family: var(--font-display);
-  font-size: calc(14px / var(--z, 0.8));
+  font-size: calc(13px / var(--z, 0.8));
   line-height: 1.25;
   color: var(--color-label);
+  hyphens: none; /* mjuka bindestreck används bara i mobilens smala kort */
 }
 
-/* andra halvan av en lång titel – får inte plats i mobilens smala kort */
+/* rollerna (b) med snedstreck mellan (i); på mobil står de på var sin rad */
+.pcard b,
+.kpeople b {
+  font-weight: inherit;
+}
+
 .pcard i,
 .kpeople i {
   font-style: normal;
@@ -658,12 +664,32 @@ form.kform textarea {
     font-size: calc(min(14px, 3.7vw) / var(--z, 0.8));
   }
 
+  .wcard.pcard span {
+    hyphens: manual;
+    font-size: calc(min(13px, 3.4vw) / var(--z, 0.8));
+  }
+
   .pcard i {
     display: none;
   }
 
+  .pcard b {
+    display: block;
+  }
+
+  .pcard b::first-letter {
+    text-transform: uppercase;
+  }
+
   .wcard.pcard a {
     margin-top: calc(8px / var(--z, 0.8));
+  }
+}
+
+/* Mycket små telefoner: utan etiketten får rubriken plats under menyn */
+@media (max-width: 699.98px) and (max-height: 600px) and (orientation: portrait) {
+  #c-kontakt .eyebrow {
+    display: none;
   }
 }
 
