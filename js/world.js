@@ -14,7 +14,18 @@ import {
 import { COLOR } from './colors.js';
 import { byId, f2, lcg, smoothstep, toDeg, toRad } from './util.js';
 import { posAt } from './geometry.js';
-import { routes, PATHS, ROUNDABOUTS, RING_R, ARM_ANGLE, ROUNDABOUT_ARMS } from './routes.js';
+import {
+  routes,
+  PATHS,
+  ROUNDABOUTS,
+  RING_R,
+  FLARE_R,
+  ARM_ANGLE,
+  ROUNDABOUT_ARMS,
+  armWidth,
+  flareAlong,
+  flareAngle,
+} from './routes.js';
 import {
   ROAD_TYPE,
   ROAD_LAYERS,
@@ -353,6 +364,29 @@ function lotSvg() {
   return lot;
 }
 
+const LAMP_OFFSET = 78; // från vägens mitt till lyktstolpen
+
+/**
+ * Avstånd från rondellens mitt till en lyktstolpe i riktningen `ang`: lika nära vägkanten som
+ * längs vägarna, även där kanten viker av i en rundad anslutning.
+ */
+function ringLampRadius(rb, ang) {
+  const gap = LAMP_OFFSET - ROAD_W / 2;
+  let radius = RING_R + LAMP_OFFSET;
+  for (const arm of ROUNDABOUT_ARMS[rb]) {
+    // avrundningscirkelns mitt i förhållande till lyktans riktning
+    const halfW = armWidth(rb, arm) / 2;
+    const dist = Math.hypot(flareAlong(halfW), halfW + FLARE_R);
+    const diff = Math.abs(((ARM_ANGLE[arm] - ang + 540) % 360) - 180);
+    const between = toRad(flareAngle[rb][arm] - diff);
+    if (between <= 0) continue;
+    // kanten är en båge med radien FLARE_R: stolpen ska stå `gap` innanför den
+    const reach = (FLARE_R - gap) ** 2 - (dist * Math.sin(between)) ** 2;
+    if (reach > 0) radius = Math.max(radius, dist * Math.cos(between) - Math.sqrt(reach));
+  }
+  return radius;
+}
+
 /** Gatlyktor: stolpar vid vägkanten, sken och mörker där lamporna inte når (lights.js). */
 function lampsSvg(blocks, roadPts, office) {
   const lamps = [];
@@ -371,7 +405,7 @@ function lampsSvg(blocks, roadPts, office) {
   // längs vägarna: växlande sida, pseudoslumpat avstånd (fast frö per väg)
   for (const key of ['ring', 'B', 'Kv', 'F', 'T']) {
     const t = routes[key];
-    const offset = ROAD_TYPE[key] === 'motorway' ? 112 : 78;
+    const offset = ROAD_TYPE[key] === 'motorway' ? 112 : LAMP_OFFSET;
     const spacing = ROAD_TYPE[key] === 'motorway' ? 900 : 620;
     let side = 1;
     const random = lcg(key.length * 7 + 3);
@@ -398,8 +432,9 @@ function lampsSvg(blocks, roadPts, office) {
         )
       )
         continue;
-      const x = c.x + Math.cos(toRad(ang)) * 258;
-      const y = c.y + Math.sin(toRad(ang)) * 258;
+      const radius = ringLampRadius(rb, ang);
+      const x = c.x + Math.cos(toRad(ang)) * radius;
+      const y = c.y + Math.sin(toRad(ang)) * radius;
       // vägpunkter på själva rondellringen räknas inte
       const offRing = (px, py) => Math.hypot(px - c.x, py - c.y) > RING_R + 8;
       if (blocked(x, y) || nearRoad(x, y, 70, offRing)) continue;
